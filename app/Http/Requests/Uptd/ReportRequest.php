@@ -33,10 +33,16 @@ class ReportRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'condition' => ['required', Rule::enum(FieldCondition::class)],
             'description' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'],
         ];
+
+        if (! $this->route('report') instanceof FieldDistributionReport) {
+            $rules['report_date'] = ['required', 'date_format:Y-m-d', 'before_or_equal:today'];
+        }
+
+        return $rules;
     }
 
     /**
@@ -46,6 +52,9 @@ class ReportRequest extends FormRequest
     {
         return [
             'description.regex' => 'Keterangan harus berisi teks, tidak boleh hanya angka atau simbol.',
+            'report_date.required' => 'Tanggal laporan wajib diisi.',
+            'report_date.date_format' => 'Format tanggal laporan tidak valid.',
+            'report_date.before_or_equal' => 'Tanggal laporan tidak boleh melebihi hari ini.',
         ];
     }
 }

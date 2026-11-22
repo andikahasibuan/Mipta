@@ -43,15 +43,29 @@
                 <div class="mt-6 grid gap-6 sm:grid-cols-2">
                     <div>
                         <label for="report_date" class="block text-sm font-medium text-slate-700">
-                            Tanggal Laporan
+                            Tanggal Laporan <span class="text-red-500">*</span>
                         </label>
-                        <input
-                            id="report_date"
-                            type="text"
-                            value="{{ $report?->report_date?->format('d/m/Y') ?? now()->format('d/m/Y') }}"
-                            disabled
-                            class="mt-1 w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm text-slate-500"
-                        >
+                        @if ($isEdit)
+                            <input
+                                id="report_date"
+                                type="text"
+                                value="{{ $report->report_date->format('d/m/Y') }}"
+                                disabled
+                                class="mt-1 w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm text-slate-500"
+                            >
+                        @else
+                            <input
+                                id="report_date"
+                                name="report_date"
+                                type="date"
+                                value="{{ old('report_date', now()->toDateString()) }}"
+                                max="{{ now()->toDateString() }}"
+                                class="mt-1 w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-[#018F98] focus:outline-none focus:ring-2 focus:ring-[#018F98]/30"
+                            >
+                            @error('report_date')
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                        @endif
                     </div>
 
                     <div>

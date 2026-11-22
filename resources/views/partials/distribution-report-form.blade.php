@@ -44,15 +44,29 @@
                     <div class="mt-3 grid gap-5 sm:grid-cols-2">
                         <div>
                             <label for="distribution_date" class="block text-sm font-medium text-slate-700">
-                                Tanggal Penyaluran
+                                Tanggal Penyaluran <span class="text-red-500">*</span>
                             </label>
-                            <input
-                                id="distribution_date"
-                                type="text"
-                                value="{{ $report?->distribution_date?->format('d/m/Y') ?? now()->format('d/m/Y') }}"
-                                disabled
-                                class="mt-1 w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm text-slate-500"
-                            >
+                            @if ($isEdit)
+                                <input
+                                    id="distribution_date"
+                                    type="text"
+                                    value="{{ $report->distribution_date->format('d/m/Y') }}"
+                                    disabled
+                                    class="mt-1 w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm text-slate-500"
+                                >
+                            @else
+                                <input
+                                    id="distribution_date"
+                                    name="distribution_date"
+                                    type="date"
+                                    value="{{ old('distribution_date', now()->toDateString()) }}"
+                                    max="{{ now()->toDateString() }}"
+                                    class="mt-1 w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-[#018F98] focus:outline-none focus:ring-2 focus:ring-[#018F98]/30"
+                                >
+                                @error('distribution_date')
+                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
+                            @endif
                         </div>
 
                         <div>

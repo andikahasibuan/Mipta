@@ -24,10 +24,16 @@ class DistributionReportRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'recipient_store_id' => ['required', 'integer', 'exists:recipient_stores,id'],
             'cartons' => ['required', 'integer', 'min:1', 'max:100'],
         ];
+
+        if (! $this->route('distribution') instanceof Distribution) {
+            $rules['distribution_date'] = ['required', 'date_format:Y-m-d', 'before_or_equal:today'];
+        }
+
+        return $rules;
     }
 
     /**
@@ -39,6 +45,9 @@ class DistributionReportRequest extends FormRequest
             'cartons.max' => 'Jumlah penyaluran maksimal 100 karton.',
             'cartons.min' => 'Jumlah penyaluran minimal 1 karton.',
             'cartons.integer' => 'Jumlah penyaluran harus berupa angka bulat.',
+            'distribution_date.required' => 'Tanggal penyaluran wajib diisi.',
+            'distribution_date.date_format' => 'Format tanggal penyaluran tidak valid.',
+            'distribution_date.before_or_equal' => 'Tanggal penyaluran tidak boleh melebihi hari ini.',
         ];
     }
 }

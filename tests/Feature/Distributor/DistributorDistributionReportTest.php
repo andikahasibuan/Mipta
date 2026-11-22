@@ -60,7 +60,10 @@ it('menampilkan formulir laporan penyaluran', function () {
         ->assertSee('data-alamat="Pasar Raya Padang, Jln. Merdeka No. 1"', false)
         ->assertSee('data-nib="1234567890123"', false)
         ->assertSee('action="'.route('distributor.distribution-reports.store').'"', false)
-        ->assertSee('value="'.now()->format('d/m/Y').'"', false)
+        ->assertSee('type="date"', false)
+        ->assertSee('name="distribution_date"', false)
+        ->assertSee('value="'.now()->toDateString().'"', false)
+        ->assertSee('max="'.now()->toDateString().'"', false)
         ->assertDontSee('MIPTA / MANAJEMEN LAPORAN PENYALURAN');
 });
 
@@ -78,12 +81,13 @@ it('menampilkan arahan menambah toko saat distributor belum punya toko', functio
         ->assertSee(route('distributor.stores.create'), false);
 });
 
-it('mengirim laporan penyaluran dengan tanggal hari ini dan mengabaikan tanggal mundur', function () {
+it('mengirim laporan penyaluran sesuai tanggal yang dipilih', function () {
     [$distributor, $user, $market, $store] = reportDistributorAccount();
+    $selectedDate = now()->subDays(3)->toDateString();
 
     $this->actingAs($user)
         ->post(route('distributor.distribution-reports.store'), [
-            'distribution_date' => now()->subDays(3)->toDateString(),
+            'distribution_date' => $selectedDate,
             'recipient_store_id' => $store->id,
             'cartons' => 90,
         ])
@@ -98,7 +102,21 @@ it('mengirim laporan penyaluran dengan tanggal hari ini dan mengabaikan tanggal 
     ]);
 
     expect(Distribution::query()->firstOrFail()->distribution_date->toDateString())
-        ->toBe(now()->toDateString());
+        ->toBe($selectedDate);
+});
+
+it('menolak tanggal penyaluran di masa depan', function () {
+    [, $user, , $store] = reportDistributorAccount();
+
+    $this->actingAs($user)
+        ->post(route('distributor.distribution-reports.store'), [
+            'distribution_date' => now()->addDay()->toDateString(),
+            'recipient_store_id' => $store->id,
+            'cartons' => 10,
+        ])
+        ->assertSessionHasErrors('distribution_date');
+
+    $this->assertDatabaseCount('distributions', 0);
 });
 
 it('mengirim notifikasi laporan penyaluran baru ke admin dan kepala dinas', function () {
@@ -137,10 +155,11 @@ it('memvalidasi input laporan penyaluran', function () {
 
     $this->actingAs($user)
         ->post(route('distributor.distribution-reports.store'), [
+            'distribution_date' => '',
             'recipient_store_id' => '',
             'cartons' => 0,
         ])
-        ->assertSessionHasErrors(['recipient_store_id', 'cartons']);
+        ->assertSessionHasErrors(['distribution_date', 'recipient_store_id', 'cartons']);
 
     $this->assertDatabaseCount('distributions', 0);
 });

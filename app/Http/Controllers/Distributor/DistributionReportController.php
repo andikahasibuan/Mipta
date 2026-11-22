@@ -45,7 +45,7 @@ class DistributionReportController extends Controller
                 'market_id' => $store->market_id,
                 'uptd_user_id' => null,
                 'recipient_store_id' => $store->id,
-                'distribution_date' => now()->toDateString(),
+                'distribution_date' => $validated['distribution_date'],
                 'cartons' => $validated['cartons'],
                 'status' => DistributionStatus::Submitted,
             ]);

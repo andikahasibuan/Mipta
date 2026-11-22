@@ -29,18 +29,21 @@ it('menampilkan formulir laporan pengawasan', function () {
         ->assertSee('Simpan Laporan')
         ->assertSee('Batal')
         ->assertDontSee('Batal / Kembali')
-        ->assertSee('value="'.now()->format('d/m/Y').'"', false);
+        ->assertSee('type="date"', false)
+        ->assertSee('name="report_date"', false)
+        ->assertSee('value="'.now()->toDateString().'"', false)
+        ->assertSee('max="'.now()->toDateString().'"', false);
 });
 
-it('menyimpan laporan pengawasan dengan tanggal hari ini dan mengabaikan tanggal mundur', function () {
+it('menyimpan laporan pengawasan sesuai tanggal yang dipilih', function () {
     $market = Market::factory()->create();
     $contributor = UptdContributor::factory()->create(['market_id' => $market->id]);
-    $today = now()->toDateString();
+    $selectedDate = now()->subDays(3)->toDateString();
 
     $this->actingAs(sharedUptdAccount())
         ->withSession(uptdContributorSession($contributor))
         ->post(route('uptd.reports.store'), [
-            'report_date' => now()->subDays(3)->toDateString(),
+            'report_date' => $selectedDate,
             'condition' => FieldCondition::Normal->value,
             'description' => 'Kondisi pasar normal dan penyaluran lancar.',
         ])
@@ -51,14 +54,14 @@ it('menyimpan laporan pengawasan dengan tanggal hari ini dan mengabaikan tanggal
 
     expect($report->market_id)->toBe($market->id)
         ->and($report->uptd_contributor_id)->toBe($contributor->id)
-        ->and($report->report_date->toDateString())->toBe($today)
+        ->and($report->report_date->toDateString())->toBe($selectedDate)
         ->and($report->condition)->toBe(FieldCondition::Normal)
         ->and($report->description)->toBe('Kondisi pasar normal dan penyaluran lancar.');
 
     $this->get(route('uptd.dashboard'))
         ->assertOk()
         ->assertSee('Laporan pengawasan berhasil disimpan.')
-        ->assertSee(now()->format('d/m/Y'));
+        ->assertSee(now()->subDays(3)->format('d/m/Y'));
 });
 
 it('mengirim notifikasi laporan pengawasan baru ke admin dan kepala dinas', function () {
@@ -77,6 +80,7 @@ it('mengirim notifikasi laporan pengawasan baru ke admin dan kepala dinas', func
     $this->actingAs($shared)
         ->withSession(uptdContributorSession($contributor))
         ->post(route('uptd.reports.store'), [
+            'report_date' => now()->toDateString(),
             'condition' => FieldCondition::Normal->value,
             'description' => 'Laporan pengawasan baru.',
         ])
@@ -99,6 +103,7 @@ it('menolak laporan pengawasan yang tidak valid', function (array $overrides, st
     $contributor = UptdContributor::factory()->create(['market_id' => $market->id]);
 
     $payload = array_merge([
+        'report_date' => now()->toDateString(),
         'condition' => FieldCondition::Normal->value,
         'description' => 'Kondisi pasar normal.',
     ], $overrides);
@@ -110,6 +115,8 @@ it('menolak laporan pengawasan yang tidak valid', function (array $overrides, st
 
     expect(FieldDistributionReport::count())->toBe(0);
 })->with([
+    'tanggal kosong' => [['report_date' => ''], 'report_date'],
+    'tanggal masa depan' => [['report_date' => now()->addDay()->toDateString()], 'report_date'],
     'kondisi tidak valid' => [['condition' => 'rusak'], 'condition'],
     'deskripsi kosong' => [['description' => ''], 'description'],
     'deskripsi hanya angka' => [['description' => '12345'], 'description'],
