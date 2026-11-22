@@ -93,7 +93,7 @@ if (sidebarDrawer) {
 }
 
 // Tutup dropdown saat klik di luar atau menekan Escape.
-const dropdownSelector = '[data-profile-menu][open], [data-notification-menu][open]';
+const dropdownSelector = '[data-profile-menu][open], [data-notification-menu][open], [data-row-actions][open]';
 
 const closeDropdowns = () => {
     document.querySelectorAll(dropdownSelector).forEach((menu) => {
@@ -114,6 +114,68 @@ document.addEventListener('keydown', (event) => {
         closeDropdowns();
     }
 });
+
+// Menu aksi pada tabel: tampilkan dekat tombol dan hindari terpotong container tabel.
+const rowActionMenus = document.querySelectorAll('[data-row-actions]');
+
+const closeRowActionMenus = () => {
+    rowActionMenus.forEach((details) => {
+        details.removeAttribute('open');
+    });
+};
+
+const positionRowActionMenu = (details) => {
+    const trigger = details.querySelector('summary');
+    const menu = details.querySelector('[data-row-actions-menu]');
+
+    if (!trigger || !menu) return;
+
+    menu.style.position = 'fixed';
+    menu.style.right = 'auto';
+    menu.style.marginTop = '0';
+
+    const triggerRect = trigger.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    const gap = 4;
+    const edge = 8;
+
+    let top = triggerRect.bottom + gap;
+
+    if (top + menuRect.height > window.innerHeight - edge) {
+        top = triggerRect.top - menuRect.height - gap;
+    }
+
+    const left = Math.min(
+        Math.max(edge, triggerRect.right - menuRect.width),
+        window.innerWidth - menuRect.width - edge,
+    );
+
+    menu.style.top = `${Math.max(edge, top)}px`;
+    menu.style.left = `${left}px`;
+};
+
+rowActionMenus.forEach((details) => {
+    details.addEventListener('toggle', () => {
+        const menu = details.querySelector('[data-row-actions-menu]');
+
+        if (!details.open) {
+            menu?.removeAttribute('style');
+
+            return;
+        }
+
+        rowActionMenus.forEach((other) => {
+            if (other !== details) {
+                other.removeAttribute('open');
+            }
+        });
+
+        positionRowActionMenu(details);
+    });
+});
+
+document.addEventListener('scroll', closeRowActionMenus, true);
+window.addEventListener('resize', closeRowActionMenus);
 
 // Tutup pesan flash.
 document.querySelectorAll('[data-flash-dismiss]').forEach((button) => {
@@ -262,7 +324,9 @@ if (confirmationModal) {
         event.preventDefault();
 
         pendingConfirmationForm = form;
-        previousFocusedElement = document.activeElement;
+        previousFocusedElement =
+            form.closest('[data-row-actions]')?.querySelector('summary') ?? document.activeElement;
+        closeRowActionMenus();
 
         confirmationTitle.textContent =
             form.dataset.confirmTitle || 'Konfirmasi Penghapusan';

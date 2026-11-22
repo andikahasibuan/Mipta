@@ -1,9 +1,12 @@
+@php($sidebarLogoPath = public_path('images/logo-sidebar.png'))
+@php($sidebarLogoUrl = asset('images/logo-sidebar.png').(is_file($sidebarLogoPath) ? '?v='.filemtime($sidebarLogoPath) : ''))
+
 <aside id="app-sidebar" data-sidebar-drawer class="no-scrollbar fixed inset-y-0 left-0 z-50 flex h-full w-64 shrink-0 -translate-x-full flex-col overflow-y-auto border-r border-white/15 bg-[#018F98] transition-transform duration-200 ease-in-out lg:static lg:translate-x-0">
     <div data-sidebar-logo-wrapper class="px-6 py-6">
         <div class="flex w-full items-center justify-center">
             <img
                 data-sidebar-logo
-                src="{{ asset('images/logo-sidebar.png') }}"
+                src="{{ $sidebarLogoUrl }}"
                 alt="MIPTA"
                 class="block h-[120px] w-[120px] shrink-0 object-contain"
             >

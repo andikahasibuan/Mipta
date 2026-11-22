@@ -83,14 +83,7 @@
                                 {{ $store->nib ?? '—' }}
                             </td>
                             <td class="whitespace-nowrap px-5 py-3">
-                                <a
-                                    href="{{ route('distributor.stores.edit', $store) }}"
-                                    aria-label="Edit"
-                                    title="Edit"
-                                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#018F98] transition hover:border-[#018F98] hover:bg-[#E0F2F3]"
-                                >
-                                    <x-heroicon-o-pencil-square class="h-4 w-4" />
-                                </a>
+                                <x-ui.row-actions :edit="route('distributor.stores.edit', $store)" />
                             </td>
                         </tr>
                     @empty

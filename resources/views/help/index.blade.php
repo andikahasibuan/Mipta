@@ -7,7 +7,7 @@
         <div class="flex w-full items-center justify-between gap-4 px-6 py-4 lg:px-8">
             <div class="flex items-center">
                 <img
-                    src="{{ asset('images/mipta-logo.png') }}"
+                    src="{{ asset('images/mipta-logo-emas.png') }}"
                     alt="MIPTA"
                     class="h-10 w-10 shrink-0 object-contain"
                 >

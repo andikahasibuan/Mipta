@@ -6,7 +6,7 @@
     <header class="w-full border-b border-slate-200 bg-white">
         <div class="flex w-full items-center justify-between gap-4 px-6 py-4 lg:px-8">
             <img
-                src="{{ asset('images/mipta-logo.png') }}"
+                src="{{ asset('images/mipta-logo-emas.png') }}"
                 alt="MIPTA"
                 class="h-10 w-10 shrink-0 object-contain"
             >
@@ -27,7 +27,7 @@
         <section class="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.06)]">
             <div class="border-b border-slate-100 px-5 py-4 text-center">
                 <img
-                    src="{{ asset('images/mipta-logo.png') }}"
+                    src="{{ asset('images/mipta-logo-emas.png') }}"
                     alt="MIPTA"
                     class="mx-auto block w-28"
                 >

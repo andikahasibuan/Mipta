@@ -6,7 +6,7 @@
 @endphp
 
 <header
-    class="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 sm:gap-4 sm:px-6 sm:py-4 lg:px-8">
+    class="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 sm:gap-4 sm:px-6 sm:py-4 lg:z-[60] lg:px-8">
 
     {{-- TOMBOL MENU MOBILE --}}
     <button type="button" data-sidebar-open aria-controls="app-sidebar" aria-expanded="false"
