@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-#[Fillable(['distributor_id', 'market_id', 'name', 'alamat', 'nib', 'is_active'])]
+#[Fillable(['distributor_id', 'market_id', 'name', 'alamat', 'nib', 'is_active', 'submission_token'])]
 class RecipientStore extends Model
 {
     /** @use HasFactory<RecipientStoreFactory> */

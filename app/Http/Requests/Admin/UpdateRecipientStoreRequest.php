@@ -24,7 +24,15 @@ class UpdateRecipientStoreRequest extends FormRequest
         return [
             'market_id' => ['required', 'integer', 'exists:markets,id'],
             'distributor_id' => ['nullable', 'integer', 'exists:distributors,id'],
-            'name' => ['required', 'string', 'max:255', 'regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s.\'-]+$/'],
+            'name' => [
+                'required',
+                'string',
+                'max:50',
+                'regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s.\'-]+$/',
+                Rule::unique('recipient_stores', 'name')
+                    ->where('market_id', $this->integer('market_id'))
+                    ->ignore($store->id),
+            ],
             'alamat' => ['nullable', 'string', 'max:255', 'regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s.,\/\'-]+$/'],
             'nib' => ['required', 'digits:13', Rule::unique('recipient_stores', 'nib')->ignore($store->id)],
         ];
@@ -37,6 +45,8 @@ class UpdateRecipientStoreRequest extends FormRequest
     {
         return [
             'name.regex' => 'Nama toko harus mengandung huruf dan hanya boleh berisi huruf, angka, spasi, titik, apostrof, dan tanda hubung.',
+            'name.max' => 'Nama toko maksimal 50 karakter.',
+            'name.unique' => 'Nama toko sudah terdaftar di pasar tersebut.',
             'alamat.regex' => 'Detail alamat harus mengandung huruf dan hanya boleh berisi huruf, angka, spasi, dan tanda baca (.,/\'-).',
             'nib.digits' => 'NIB harus terdiri dari tepat 13 angka.',
             'nib.unique' => 'NIB sudah digunakan toko lain.',

@@ -38,6 +38,9 @@
 
                 <form method="POST" action="{{ $formAction }}" class="flex-1 px-6 py-7">
                     @csrf
+                    @unless ($isEdit)
+                        <input type="hidden" name="submission_token" value="{{ old('submission_token', $submissionToken) }}">
+                    @endunless
                     @if ($isEdit)
                         @method('PUT')
                     @endif
@@ -151,6 +154,7 @@
 
                         <div class="flex flex-wrap items-center gap-2">
                             <button
+                                data-submit-once
                                 type="submit"
                                 @disabled($stores->isEmpty())
                                 class="cursor-pointer rounded-lg bg-[#018F98] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#018F98]/90 disabled:cursor-not-allowed disabled:opacity-50"
@@ -188,6 +192,7 @@
             const storeSelect = document.getElementById('recipient_store_id');
             const alamatInput = document.getElementById('store-alamat');
             const nibInput = document.getElementById('store-nib');
+            const form = storeSelect?.closest('form');
 
             if (! storeSelect || ! alamatInput || ! nibInput) {
                 return;
@@ -202,6 +207,15 @@
 
             storeSelect.addEventListener('change', syncStoreFields);
             syncStoreFields();
+
+            form?.addEventListener('submit', () => {
+                const submitButton = form.querySelector('[data-submit-once]');
+
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.textContent = @js($isEdit ? 'Menyimpan...' : 'Mengirim...');
+                }
+            }, { once: true });
         });
     </script>
 @endpush

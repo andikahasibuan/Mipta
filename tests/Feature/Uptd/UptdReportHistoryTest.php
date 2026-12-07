@@ -183,6 +183,12 @@ it('mengirim notifikasi perubahan laporan pengawasan ke admin dan kepala dinas',
         ->assertRedirect(route('uptd.reports.index'))
         ->assertSessionHas('success', 'Laporan pengawasan berhasil diperbarui.');
 
+    $this->put(route('uptd.reports.update', $report), [
+        'report_date' => now()->toDateString(),
+        'condition' => FieldCondition::PerluPerhatian->value,
+        'description' => 'Kondisi diperbarui.',
+    ])->assertRedirect(route('uptd.reports.index'));
+
     $expectedMessage = sprintf(
         'Laporan pengawasan tanggal %s telah diperbarui oleh Kontributor UPTD 01.',
         now()->format('d/m/Y'),

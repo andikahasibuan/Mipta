@@ -55,10 +55,12 @@
                         type="text"
                         value="{{ old('name', $store->name) }}"
                         required
+                        maxlength="50"
                         pattern="(?=.*[A-Za-z])[A-Za-z0-9 .'-]+"
-                        title="Nama toko hanya boleh berisi huruf, angka, dan spasi."
+                        title="Nama toko maksimal 50 karakter."
                         class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#018F98] focus:outline-none focus:ring-2 focus:ring-[#018F98]/30"
                     >
+                    <p class="mt-1 text-xs text-slate-500">Maksimal 50 karakter.</p>
                     @error('name')
                         <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                     @enderror

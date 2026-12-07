@@ -88,8 +88,8 @@
     $breakdownTotal = collect($breakdown)->sum('cartons');
 @endphp
 
-<div class="mt-4 grid gap-4 xl:grid-cols-3">
-    <div class="rounded-xl border border-slate-200 bg-white p-5 xl:col-span-2">
+<div class="mt-4 grid min-w-0 gap-4 xl:grid-cols-3">
+    <div class="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 xl:col-span-2">
         <div class="flex items-start justify-between gap-3">
             <div>
                 <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Perkembangan Bulanan</p>
@@ -98,20 +98,21 @@
             <p class="text-xs text-slate-400">{{ $summary['month_label'] }}</p>
         </div>
 
-        <div class="mt-4 h-80">
+        <div class="relative mt-4 h-64 w-full min-w-0 sm:h-80">
             <canvas
                 id="monthly-chart"
+                class="block"
                 role="img"
                 aria-label="Grafik perkembangan penyaluran MinyaKita per hari"
             ></canvas>
         </div>
     </div>
 
-    <div class="flex flex-col rounded-xl border border-slate-200 bg-white p-5">
+    <div class="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
         <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Perbandingan</p>
         <h3 class="mt-1 text-base font-semibold text-slate-900">Penyaluran per Distributor</h3>
 
-        <div class="mt-4 flex flex-1 flex-col gap-4">
+        <div class="mt-4 flex min-w-0 flex-1 flex-col gap-4">
             @forelse ($breakdown as $row)
                 @php
                     $width = $maxCartons > 0
@@ -119,10 +120,10 @@
                         : 0;
                 @endphp
 
-                <div>
-                    <div class="flex items-start justify-between gap-3">
-                        <p class="min-w-0 text-sm text-slate-700">{{ $row['name'] }}</p>
-                        <p class="shrink-0 text-sm font-semibold text-slate-900">
+                <div class="min-w-0">
+                    <div class="flex min-w-0 items-start justify-between gap-x-3 gap-y-1">
+                        <p class="min-w-0 text-sm text-slate-700 break-words">{{ $row['name'] }}</p>
+                        <p class="shrink-0 text-right text-sm font-semibold text-slate-900">
                             {{ $formatNumber($row['cartons']) }}
                             <span class="font-normal text-slate-500">karton</span>
                         </p>
@@ -136,9 +137,9 @@
             @endforelse
         </div>
 
-        <div class="mt-5 flex items-baseline justify-between gap-3 border-t border-slate-200 pt-4">
-            <p class="text-xs text-slate-500">Total Penyaluran {{ $summary['month_label'] }}</p>
-            <p class="text-sm font-semibold text-slate-900">{{ $formatNumber($breakdownTotal) }} karton</p>
+        <div class="mt-5 flex min-w-0 items-baseline justify-between gap-3 border-t border-slate-200 pt-4">
+            <p class="min-w-0 text-xs text-slate-500">Total Penyaluran {{ $summary['month_label'] }}</p>
+            <p class="shrink-0 text-right text-sm font-semibold text-slate-900">{{ $formatNumber($breakdownTotal) }} karton</p>
         </div>
     </div>
 </div>

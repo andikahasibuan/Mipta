@@ -68,6 +68,7 @@ it('menolak nama dan alamat toko yang hanya berisi angka', function () {
     $this->actingAs(User::factory()->create());
 
     $this->post(route('admin.recipient-stores.store'), [
+        'submission_token' => '11111111-1111-4111-8111-111111111111',
         'market_id' => $market->id,
         'name' => '12345',
         'alamat' => '67890',
@@ -120,6 +121,7 @@ it('menolak jumlah penyaluran lebih dari 100 karton', function () {
 
     $this->actingAs($user)
         ->post(route('distributor.distribution-reports.store'), [
+            'submission_token' => '11111111-1111-4111-8111-111111111111',
             'distribution_date' => now()->toDateString(),
             'recipient_store_id' => $store->id,
             'cartons' => 101,

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['market_id', 'uptd_contributor_id', 'report_date', 'description', 'condition'])]
+#[Fillable(['market_id', 'uptd_contributor_id', 'report_date', 'description', 'condition', 'submission_token'])]
 class FieldDistributionReport extends Model
 {
     /** @use HasFactory<FieldDistributionReportFactory> */

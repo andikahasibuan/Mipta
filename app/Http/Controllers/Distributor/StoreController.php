@@ -10,15 +10,21 @@ use App\Models\RecipientStore;
 use App\Notifications\RecipientStoreCreated;
 use App\Notifications\RecipientStoreUpdated;
 use App\Services\NotificationDispatcher;
+use App\Services\RecipientStoreConflictHandler;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 class StoreController extends Controller
 {
-    public function __construct(private readonly NotificationDispatcher $notifications) {}
+    public function __construct(
+        private readonly NotificationDispatcher $notifications,
+        private readonly RecipientStoreConflictHandler $storeConflicts,
+    ) {}
 
     /**
      * Tampilkan daftar toko penerima milik distributor.
@@ -59,6 +65,7 @@ class StoreController extends Controller
     {
         return view('distributor.stores.create', [
             'markets' => Market::orderBy('name')->get(['id', 'name']),
+            'submissionToken' => old('submission_token') ?: (string) Str::uuid(),
         ]);
     }
 
@@ -72,25 +79,34 @@ class StoreController extends Controller
         $distributorName = $request->user()->distributor->name;
         $marketName = Market::query()->whereKey($validated['market_id'])->value('name') ?? '—';
 
-        DB::transaction(function () use ($request, $validated, $distributorName, $marketName): void {
-            $store = RecipientStore::create([
-                'distributor_id' => $request->user()->distributor_id,
-                'market_id' => $validated['market_id'],
-                'name' => $validated['name'],
-                'alamat' => $validated['alamat'] ?? null,
-                'nib' => $validated['nib'] ?? null,
-                'is_active' => true,
-            ]);
+        try {
+            DB::transaction(function () use ($request, $validated, $distributorName, $marketName): void {
+                $store = RecipientStore::query()->firstOrCreate(
+                    ['submission_token' => $validated['submission_token']],
+                    [
+                        'distributor_id' => $request->user()->distributor_id,
+                        'market_id' => $validated['market_id'],
+                        'name' => $validated['name'],
+                        'alamat' => $validated['alamat'] ?? null,
+                        'nib' => $validated['nib'],
+                        'is_active' => true,
+                    ],
+                );
 
-            $this->notifications->sendToAdmin(
-                new RecipientStoreCreated(
-                    $store->name,
-                    $marketName,
-                    $distributorName,
-                    $store->id,
-                ),
-            );
-        });
+                if ($store->wasRecentlyCreated) {
+                    $this->notifications->sendToAdmin(
+                        new RecipientStoreCreated(
+                            $store->name,
+                            $marketName,
+                            $distributorName,
+                            $store->id,
+                        ),
+                    );
+                }
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            $this->storeConflicts->throwValidationException($validated, null, $exception);
+        }
 
         return redirect()->route('distributor.stores.index')
             ->with('success', 'Toko penerima berhasil ditambahkan.');
@@ -133,18 +149,22 @@ class StoreController extends Controller
             $distributorName = $request->user()->distributor->name;
             $marketName = Market::query()->whereKey($validated['market_id'])->value('name') ?? '—';
 
-            DB::transaction(function () use ($store, $distributorName, $marketName): void {
-                $store->save();
+            try {
+                DB::transaction(function () use ($store, $distributorName, $marketName): void {
+                    $store->save();
 
-                $this->notifications->sendToAdmin(
-                    new RecipientStoreUpdated(
-                        $store->name,
-                        $marketName,
-                        $distributorName,
-                        $store->id,
-                    ),
-                );
-            });
+                    $this->notifications->sendToAdmin(
+                        new RecipientStoreUpdated(
+                            $store->name,
+                            $marketName,
+                            $distributorName,
+                            $store->id,
+                        ),
+                    );
+                });
+            } catch (UniqueConstraintViolationException $exception) {
+                $this->storeConflicts->throwValidationException($validated, $store->id, $exception);
+            }
         }
 
         return redirect()->route('distributor.stores.index')

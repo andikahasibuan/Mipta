@@ -156,6 +156,7 @@ it('menyimpan toko baru untuk distributor yang login', function () {
 
     $this->actingAs($user)
         ->post(route('distributor.stores.store'), [
+            'submission_token' => '11111111-1111-4111-8111-111111111111',
             'market_id' => $market->id,
             'name' => 'Toko Baru',
             'alamat' => 'Jln. Baru No. 10',
@@ -173,11 +174,115 @@ it('menyimpan toko baru untuk distributor yang login', function () {
     ]);
 });
 
+it('hanya membuat satu toko dan satu notifikasi untuk pengiriman berulang dari form yang sama', function () {
+    [$distributor, $user] = storeDistributorAccount();
+    $market = Market::factory()->create();
+    User::factory()->create(['role' => Role::Admin]);
+    $payload = [
+        'submission_token' => 'abababab-abab-4bab-8bab-abababababab',
+        'market_id' => $market->id,
+        'name' => 'Toko Idempoten',
+        'nib' => '1234567890123',
+    ];
+
+    $this->actingAs($user)
+        ->post(route('distributor.stores.store'), $payload)
+        ->assertRedirect(route('distributor.stores.index'));
+
+    $this->post(route('distributor.stores.store'), $payload)
+        ->assertRedirect(route('distributor.stores.index'));
+
+    $this->assertDatabaseCount('recipient_stores', 1);
+    $this->assertDatabaseCount('notifications', 1);
+    $this->assertDatabaseHas('recipient_stores', [
+        'distributor_id' => $distributor->id,
+        'submission_token' => $payload['submission_token'],
+    ]);
+});
+
+it('membatasi nama toko hingga 50 karakter', function () {
+    [$distributor, $user] = storeDistributorAccount();
+    $market = Market::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('distributor.stores.store'), [
+            'submission_token' => '22222222-2222-4222-8222-222222222222',
+            'market_id' => $market->id,
+            'name' => str_repeat('A', 50),
+            'nib' => '1234567890123',
+        ])
+        ->assertRedirect(route('distributor.stores.index'));
+
+    $this->assertDatabaseHas('recipient_stores', [
+        'distributor_id' => $distributor->id,
+        'market_id' => $market->id,
+        'name' => str_repeat('A', 50),
+    ]);
+
+    $this->post(route('distributor.stores.store'), [
+        'submission_token' => '33333333-3333-4333-8333-333333333333',
+        'market_id' => $market->id,
+        'name' => str_repeat('B', 51),
+        'nib' => '1234567890124',
+    ])->assertSessionHasErrors('name');
+});
+
+it('menolak nama toko yang sama pada pasar yang sama meskipun NIB berbeda', function () {
+    [$distributor, $user] = storeDistributorAccount();
+    $market = Market::factory()->create();
+    RecipientStore::factory()->create([
+        'market_id' => $market->id,
+        'name' => 'Toko Sudah Ada',
+        'nib' => '1234567890123',
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('distributor.stores.store'), [
+            'submission_token' => '44444444-4444-4444-8444-444444444444',
+            'market_id' => $market->id,
+            'name' => 'Toko Sudah Ada',
+            'nib' => '1234567890124',
+        ])
+        ->assertSessionHasErrors('name');
+
+    $this->assertDatabaseMissing('recipient_stores', [
+        'distributor_id' => $distributor->id,
+        'nib' => '1234567890124',
+    ]);
+});
+
+it('mengizinkan nama toko yang sama pada pasar yang berbeda', function () {
+    [$distributor, $user] = storeDistributorAccount();
+    $market = Market::factory()->create();
+    $otherMarket = Market::factory()->create();
+    RecipientStore::factory()->create([
+        'market_id' => $market->id,
+        'name' => 'Toko Cabang',
+        'nib' => '1234567890123',
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('distributor.stores.store'), [
+            'submission_token' => '55555555-5555-4555-8555-555555555555',
+            'market_id' => $otherMarket->id,
+            'name' => 'Toko Cabang',
+            'nib' => '1234567890124',
+        ])
+        ->assertRedirect(route('distributor.stores.index'));
+
+    $this->assertDatabaseHas('recipient_stores', [
+        'distributor_id' => $distributor->id,
+        'market_id' => $otherMarket->id,
+        'name' => 'Toko Cabang',
+    ]);
+});
+
 it('mewajibkan pasar, nama, dan NIB saat menyimpan toko', function () {
     [, $user] = storeDistributorAccount();
 
     $this->actingAs($user)
         ->post(route('distributor.stores.store'), [
+            'submission_token' => '66666666-6666-4666-8666-666666666666',
             'market_id' => '',
             'name' => '',
             'nib' => '',
@@ -191,6 +296,7 @@ it('menyimpan toko tanpa detail alamat', function () {
 
     $this->actingAs($user)
         ->post(route('distributor.stores.store'), [
+            'submission_token' => '77777777-7777-4777-8777-777777777777',
             'market_id' => $market->id,
             'name' => 'Toko Tanpa Detail',
             'nib' => '1234567890123',
@@ -215,6 +321,7 @@ it('memvalidasi format nama, alamat, dan NIB toko distributor', function () {
 
     $this->actingAs($user)
         ->post(route('distributor.stores.store'), [
+            'submission_token' => '88888888-8888-4888-8888-888888888888',
             'market_id' => $market->id,
             'name' => 'Toko !@#',
             'alamat' => 'Jln. Merdeka @ 1',
@@ -259,6 +366,32 @@ it('memperbarui toko milik sendiri', function () {
     ]);
 });
 
+it('menolak perubahan nama toko menjadi nama yang sudah digunakan pada pasar yang sama', function () {
+    [$distributor, $user] = storeDistributorAccount();
+    $market = Market::factory()->create();
+    $store = RecipientStore::factory()->create([
+        'distributor_id' => $distributor->id,
+        'market_id' => $market->id,
+        'name' => 'Nama Asal',
+        'nib' => '1111111111111',
+    ]);
+    RecipientStore::factory()->create([
+        'market_id' => $market->id,
+        'name' => 'Nama Terpakai',
+        'nib' => '2222222222222',
+    ]);
+
+    $this->actingAs($user)
+        ->put(route('distributor.stores.update', $store), [
+            'market_id' => $market->id,
+            'name' => 'Nama Terpakai',
+            'nib' => '1111111111111',
+        ])
+        ->assertSessionHasErrors('name');
+
+    expect($store->fresh()->name)->toBe('Nama Asal');
+});
+
 it('menolak mengakses toko milik distributor lain', function () {
     [, $user] = storeDistributorAccount();
     [, $otherUser] = storeDistributorAccount('PT Distributor Lain');
@@ -295,6 +428,7 @@ it('mengirim notifikasi penambahan toko ke admin saja', function () {
 
     $this->actingAs($user)
         ->post(route('distributor.stores.store'), [
+            'submission_token' => '99999999-9999-4999-8999-999999999999',
             'market_id' => $market->id,
             'name' => 'Toko Baru',
             'alamat' => 'Jln. Baru No. 1',
@@ -420,6 +554,7 @@ it('menolak NIB toko yang sudah digunakan', function () {
 
     $this->actingAs($user)
         ->post(route('distributor.stores.store'), [
+            'submission_token' => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
             'market_id' => $market->id,
             'name' => 'Toko Baru',
             'alamat' => 'Jln. Baru No. 1',

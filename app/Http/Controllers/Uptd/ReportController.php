@@ -17,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 class ReportController extends Controller
 {
@@ -40,6 +41,7 @@ class ReportController extends Controller
         return view('uptd.reports.create', [
             'contributor' => $contributor,
             'conditions' => FieldCondition::cases(),
+            'submissionToken' => old('submission_token') ?: (string) Str::uuid(),
         ]);
     }
 
@@ -52,22 +54,27 @@ class ReportController extends Controller
         $contributor = $this->contributor($request)->loadMissing('market');
 
         DB::transaction(function () use ($contributor, $validated): void {
-            $report = FieldDistributionReport::create([
-                'market_id' => $contributor->market_id,
-                'uptd_contributor_id' => $contributor->id,
-                'report_date' => $validated['report_date'],
-                'condition' => $validated['condition'],
-                'description' => $validated['description'],
-            ]);
-
-            $this->notifications->sendToAdminAndKepalaDinas(
-                new FieldDistributionReportCreated(
-                    $report->report_date->format('d/m/Y'),
-                    $contributor->market?->name ?? '—',
-                    $contributor->name,
-                    $report->id,
-                ),
+            $report = FieldDistributionReport::query()->firstOrCreate(
+                ['submission_token' => $validated['submission_token']],
+                [
+                    'market_id' => $contributor->market_id,
+                    'uptd_contributor_id' => $contributor->id,
+                    'report_date' => $validated['report_date'],
+                    'condition' => $validated['condition'],
+                    'description' => $validated['description'],
+                ],
             );
+
+            if ($report->wasRecentlyCreated) {
+                $this->notifications->sendToAdminAndKepalaDinas(
+                    new FieldDistributionReportCreated(
+                        $report->report_date->format('d/m/Y'),
+                        $contributor->market?->name ?? '—',
+                        $contributor->name,
+                        $report->id,
+                    ),
+                );
+            }
         });
 
         return redirect()->route('uptd.dashboard')
@@ -103,25 +110,32 @@ class ReportController extends Controller
 
         $validated = $request->validated();
 
-        $report->fill([
-            'condition' => $validated['condition'],
-            'description' => $validated['description'],
-        ]);
+        DB::transaction(function () use ($report, $contributor, $validated): void {
+            $lockedReport = FieldDistributionReport::query()
+                ->lockForUpdate()
+                ->findOrFail($report->id);
 
-        if ($report->isDirty()) {
-            DB::transaction(function () use ($report, $contributor): void {
-                $report->save();
+            $this->ensureOwnedBy($contributor, $lockedReport, 'update');
+            $lockedReport->fill([
+                'condition' => $validated['condition'],
+                'description' => $validated['description'],
+            ]);
 
-                $this->notifications->sendToAdminAndKepalaDinas(
-                    new FieldDistributionReportUpdated(
-                        $report->report_date->format('d/m/Y'),
-                        $contributor->market?->name ?? '—',
-                        $contributor->name,
-                        $report->id,
-                    ),
-                );
-            });
-        }
+            if (! $lockedReport->isDirty()) {
+                return;
+            }
+
+            $lockedReport->save();
+
+            $this->notifications->sendToAdminAndKepalaDinas(
+                new FieldDistributionReportUpdated(
+                    $lockedReport->report_date->format('d/m/Y'),
+                    $contributor->market?->name ?? '—',
+                    $contributor->name,
+                    $lockedReport->id,
+                ),
+            );
+        });
 
         return redirect()->route('uptd.reports.index')
             ->with('success', 'Laporan pengawasan berhasil diperbarui.');

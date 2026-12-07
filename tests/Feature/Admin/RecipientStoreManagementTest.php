@@ -84,6 +84,7 @@ it('menyimpan alamat dan distributor saat admin menambah toko', function () {
 
     $this->actingAs(User::factory()->create())
         ->post(route('admin.recipient-stores.store'), [
+            'submission_token' => '11111111-1111-4111-8111-111111111111',
             'market_id' => $market->id,
             'distributor_id' => $distributor->id,
             'name' => 'Toko Baru Admin',
@@ -98,6 +99,64 @@ it('menyimpan alamat dan distributor saat admin menambah toko', function () {
         'market_id' => $market->id,
         'name' => 'Toko Baru Admin',
         'alamat' => 'Jln. Baru No. 1',
+    ]);
+});
+
+it('menolak nama toko admin yang sudah digunakan di pasar yang sama', function () {
+    $market = Market::factory()->create();
+    RecipientStore::factory()->create([
+        'market_id' => $market->id,
+        'name' => 'Toko Terdaftar',
+        'nib' => '1234567890123',
+    ]);
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.recipient-stores.store'), [
+            'submission_token' => 'abababab-abab-4bab-8bab-abababababab',
+            'market_id' => $market->id,
+            'name' => 'Toko Terdaftar',
+            'nib' => '1234567890124',
+        ])
+        ->assertSessionHasErrors('name');
+
+    $this->assertDatabaseCount('recipient_stores', 1);
+});
+
+it('membatasi nama toko yang dibuat admin hingga 50 karakter', function () {
+    $market = Market::factory()->create();
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.recipient-stores.store'), [
+            'submission_token' => 'cdcdcdcd-cdcd-4dcd-8dcd-cdcdcdcdcdcd',
+            'market_id' => $market->id,
+            'name' => str_repeat('A', 51),
+            'nib' => '1234567890123',
+        ])
+        ->assertSessionHasErrors('name');
+
+    $this->assertDatabaseCount('recipient_stores', 0);
+});
+
+it('hanya membuat satu toko admin untuk pengiriman berulang dari form yang sama', function () {
+    $market = Market::factory()->create();
+    $payload = [
+        'submission_token' => 'babababa-baba-4aba-8aba-babababababa',
+        'market_id' => $market->id,
+        'name' => 'Toko Admin Idempoten',
+        'nib' => '1234567890123',
+    ];
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.recipient-stores.store'), $payload)
+        ->assertRedirect(route('admin.recipient-stores.index'));
+
+    $this->post(route('admin.recipient-stores.store'), $payload)
+        ->assertRedirect(route('admin.recipient-stores.index'));
+
+    $this->assertDatabaseCount('recipient_stores', 1);
+    $this->assertDatabaseHas('recipient_stores', [
+        'market_id' => $market->id,
+        'submission_token' => $payload['submission_token'],
     ]);
 });
 
@@ -125,11 +184,36 @@ it('memperbarui alamat dan distributor toko dari admin', function () {
     ]);
 });
 
+it('menolak admin mengubah nama toko menjadi nama yang sudah terpakai pada pasar yang sama', function () {
+    $market = Market::factory()->create();
+    $store = RecipientStore::factory()->create([
+        'market_id' => $market->id,
+        'name' => 'Nama Awal Admin',
+        'nib' => '1234567890123',
+    ]);
+    RecipientStore::factory()->create([
+        'market_id' => $market->id,
+        'name' => 'Nama Terpakai Admin',
+        'nib' => '1234567890124',
+    ]);
+
+    $this->actingAs(User::factory()->create())
+        ->put(route('admin.recipient-stores.update', $store), [
+            'market_id' => $market->id,
+            'name' => 'Nama Terpakai Admin',
+            'nib' => '1234567890123',
+        ])
+        ->assertSessionHasErrors('name');
+
+    expect($store->fresh()->name)->toBe('Nama Awal Admin');
+});
+
 it('menyimpan toko admin tanpa detail alamat', function () {
     $market = Market::factory()->create(['name' => 'Pasar Tanpa Detail']);
 
     $this->actingAs(User::factory()->create())
         ->post(route('admin.recipient-stores.store'), [
+            'submission_token' => '22222222-2222-4222-8222-222222222222',
             'market_id' => $market->id,
             'name' => 'Toko Tanpa Detail',
             'nib' => '1234567890123',
@@ -181,6 +265,7 @@ it('mewajibkan NIB saat admin menambah toko', function () {
 
     $this->actingAs(User::factory()->create())
         ->post(route('admin.recipient-stores.store'), [
+            'submission_token' => '33333333-3333-4333-8333-333333333333',
             'market_id' => $market->id,
             'name' => 'Toko Tanpa NIB',
             'alamat' => 'Jln. Merdeka No. 1',
@@ -193,6 +278,7 @@ it('memvalidasi format nama, alamat, dan NIB toko dari admin', function () {
 
     $this->actingAs(User::factory()->create())
         ->post(route('admin.recipient-stores.store'), [
+            'submission_token' => '44444444-4444-4444-8444-444444444444',
             'market_id' => $market->id,
             'name' => 'Toko !@#',
             'alamat' => 'Jln. Merdeka @ 1',
@@ -408,6 +494,7 @@ it('menolak NIB toko yang sudah digunakan', function () {
 
     $this->actingAs(User::factory()->create())
         ->post(route('admin.recipient-stores.store'), [
+            'submission_token' => '55555555-5555-4555-8555-555555555555',
             'market_id' => $market->id,
             'name' => 'Toko Baru',
             'alamat' => 'Jln. Baru No. 1',

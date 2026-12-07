@@ -16,6 +16,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class DistributionReportController extends Controller
@@ -40,23 +41,28 @@ class DistributionReportController extends Controller
         $distributorName = $request->user()->distributor->name;
 
         DB::transaction(function () use ($request, $validated, $store, $distributorName): void {
-            $distribution = Distribution::create([
-                'distributor_id' => $request->user()->distributor_id,
-                'market_id' => $store->market_id,
-                'uptd_user_id' => null,
-                'recipient_store_id' => $store->id,
-                'distribution_date' => $validated['distribution_date'],
-                'cartons' => $validated['cartons'],
-                'status' => DistributionStatus::Submitted,
-            ]);
-
-            $this->notifications->sendToAdminAndKepalaDinas(
-                new DistributionReportCreated(
-                    $distribution->distribution_date->format('d/m/Y'),
-                    $distributorName,
-                    $distribution->id,
-                ),
+            $distribution = Distribution::query()->firstOrCreate(
+                ['submission_token' => $validated['submission_token']],
+                [
+                    'distributor_id' => $request->user()->distributor_id,
+                    'market_id' => $store->market_id,
+                    'uptd_user_id' => null,
+                    'recipient_store_id' => $store->id,
+                    'distribution_date' => $validated['distribution_date'],
+                    'cartons' => $validated['cartons'],
+                    'status' => DistributionStatus::Submitted,
+                ],
             );
+
+            if ($distribution->wasRecentlyCreated) {
+                $this->notifications->sendToAdminAndKepalaDinas(
+                    new DistributionReportCreated(
+                        $distribution->distribution_date->format('d/m/Y'),
+                        $distributorName,
+                        $distribution->id,
+                    ),
+                );
+            }
         });
 
         return redirect()->route('distributor.dashboard')
@@ -81,18 +87,29 @@ class DistributionReportController extends Controller
         $validated = $request->validated();
         $store = $this->ownedStore($request, (int) $validated['recipient_store_id']);
 
-        $distribution->fill([
-            'market_id' => $store->market_id,
-            'recipient_store_id' => $store->id,
-            'cartons' => $validated['cartons'],
-        ]);
+        $wasUpdated = DB::transaction(function () use ($request, $distribution, $store, $validated): bool {
+            $lockedDistribution = Distribution::query()
+                ->lockForUpdate()
+                ->findOrFail($distribution->id);
 
-        if ($distribution->isDirty()) {
-            DB::transaction(function () use ($request, $distribution): void {
-                $distribution->save();
-                $this->notifyReportUpdated($request, $distribution);
-            });
+            $this->ensureOwned($lockedDistribution);
+            $lockedDistribution->fill([
+                'market_id' => $store->market_id,
+                'recipient_store_id' => $store->id,
+                'cartons' => $validated['cartons'],
+            ]);
 
+            if (! $lockedDistribution->isDirty()) {
+                return false;
+            }
+
+            $lockedDistribution->save();
+            $this->notifyReportUpdated($request, $lockedDistribution);
+
+            return true;
+        });
+
+        if ($wasUpdated) {
             return redirect()->route('distributor.report-history.index')
                 ->with('success', 'Laporan penyaluran berhasil diperbarui.');
         }
@@ -103,7 +120,7 @@ class DistributionReportController extends Controller
     /**
      * Data pendukung formulir laporan.
      *
-     * @return array{stores: Collection<int, RecipientStore>, report: Distribution|null}
+     * @return array{stores: Collection<int, RecipientStore>, report: Distribution|null, submissionToken: string|null}
      */
     private function formData(Request $request, ?Distribution $report = null): array
     {
@@ -116,6 +133,9 @@ class DistributionReportController extends Controller
         return [
             'stores' => $stores,
             'report' => $report,
+            'submissionToken' => $report === null
+                ? (old('submission_token') ?: (string) Str::uuid())
+                : null,
         ];
     }
 

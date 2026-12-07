@@ -8,14 +8,20 @@ use App\Http\Requests\Admin\UpdateRecipientStoreRequest;
 use App\Models\Distributor;
 use App\Models\Market;
 use App\Models\RecipientStore;
+use App\Services\RecipientStoreConflictHandler;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class RecipientStoreController extends Controller
 {
+    public function __construct(private readonly RecipientStoreConflictHandler $storeConflicts) {}
+
     /**
      * Tampilkan daftar toko penerima.
      */
@@ -91,6 +97,7 @@ class RecipientStoreController extends Controller
         return view('admin.recipient-stores.create', [
             'markets' => Market::orderBy('name')->get(['id', 'name']),
             'distributors' => Distributor::orderBy('name')->get(['id', 'name']),
+            'submissionToken' => old('submission_token') ?: (string) Str::uuid(),
         ]);
     }
 
@@ -101,14 +108,23 @@ class RecipientStoreController extends Controller
     {
         $validated = $request->validated();
 
-        RecipientStore::create([
-            'market_id' => $validated['market_id'],
-            'distributor_id' => $validated['distributor_id'] ?? null,
-            'name' => $validated['name'],
-            'alamat' => $validated['alamat'] ?? null,
-            'nib' => $validated['nib'] ?? null,
-            'is_active' => $request->boolean('is_active'),
-        ]);
+        try {
+            DB::transaction(function () use ($validated, $request): void {
+                RecipientStore::query()->firstOrCreate(
+                    ['submission_token' => $validated['submission_token']],
+                    [
+                        'market_id' => $validated['market_id'],
+                        'distributor_id' => $validated['distributor_id'] ?? null,
+                        'name' => $validated['name'],
+                        'alamat' => $validated['alamat'] ?? null,
+                        'nib' => $validated['nib'],
+                        'is_active' => $request->boolean('is_active'),
+                    ],
+                );
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            $this->storeConflicts->throwValidationException($validated, null, $exception);
+        }
 
         return redirect()->route('admin.recipient-stores.index')->with('success', 'Toko penerima berhasil ditambahkan.');
     }
@@ -138,14 +154,20 @@ class RecipientStoreController extends Controller
             ])->withInput();
         }
 
-        $store->update([
-            'market_id' => $validated['market_id'],
-            'distributor_id' => $validated['distributor_id'] ?? null,
-            'name' => $validated['name'],
-            'alamat' => $validated['alamat'] ?? null,
-            'nib' => $validated['nib'] ?? null,
-            'is_active' => $request->boolean('is_active'),
-        ]);
+        try {
+            DB::transaction(function () use ($store, $validated, $request): void {
+                $store->update([
+                    'market_id' => $validated['market_id'],
+                    'distributor_id' => $validated['distributor_id'] ?? null,
+                    'name' => $validated['name'],
+                    'alamat' => $validated['alamat'] ?? null,
+                    'nib' => $validated['nib'],
+                    'is_active' => $request->boolean('is_active'),
+                ]);
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            $this->storeConflicts->throwValidationException($validated, $store->id, $exception);
+        }
 
         return redirect()->route('admin.recipient-stores.index')->with('success', 'Toko penerima berhasil diperbarui.');
     }

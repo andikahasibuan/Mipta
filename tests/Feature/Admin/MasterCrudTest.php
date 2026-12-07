@@ -157,6 +157,7 @@ it('menyimpan toko penerima baru ke database', function () {
     $market = Market::factory()->create();
 
     $this->post(route('admin.recipient-stores.store'), [
+        'submission_token' => '11111111-1111-4111-8111-111111111111',
         'market_id' => $market->id,
         'name' => 'Toko Baru',
         'alamat' => 'Jln. Merdeka No. 1',

@@ -31,6 +31,7 @@ class DistributionReportRequest extends FormRequest
 
         if (! $this->route('distribution') instanceof Distribution) {
             $rules['distribution_date'] = ['required', 'date_format:Y-m-d', 'before_or_equal:today'];
+            $rules['submission_token'] = ['required', 'uuid'];
         }
 
         return $rules;

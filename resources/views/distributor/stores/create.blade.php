@@ -6,6 +6,7 @@
     <div class="mx-auto max-w-2xl">
         <form method="POST" action="{{ route('distributor.stores.store') }}" class="overflow-hidden rounded-xl border border-slate-200 bg-white">
             @csrf
+            <input type="hidden" name="submission_token" value="{{ old('submission_token', $submissionToken) }}">
 
             <div class="border-b border-slate-200 px-5 py-4">
                 <h2 class="text-lg font-semibold text-slate-900">Tambah toko penerima</h2>
@@ -37,10 +38,12 @@
                         type="text"
                         value="{{ old('name') }}"
                         required
+                        maxlength="50"
                         pattern="(?=.*[A-Za-z])[A-Za-z0-9 .'-]+"
-                        title="Nama toko hanya boleh berisi huruf, angka, dan spasi."
+                        title="Nama toko maksimal 50 karakter."
                         class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#018F98] focus:outline-none focus:ring-2 focus:ring-[#018F98]/30"
                     >
+                    <p class="mt-1 text-xs text-slate-500">Maksimal 50 karakter.</p>
                     @error('name')
                         <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                     @enderror
@@ -92,6 +95,7 @@
                     Batal
                 </a>
                 <button
+                    data-submit-once
                     type="submit"
                     class="rounded-lg bg-[#018F98] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#018F98]/90"
                 >
@@ -101,3 +105,16 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('form [data-submit-once]').forEach((button) => {
+                button.form?.addEventListener('submit', () => {
+                    button.disabled = true;
+                    button.textContent = 'Menyimpan...';
+                }, { once: true });
+            });
+        });
+    </script>
+@endpush
