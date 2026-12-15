@@ -55,7 +55,7 @@
             </button>
         </form>
 
-        <div class="mt-4 overflow-x-auto">
+        <div class="mt-4 min-w-0 overflow-x-auto">
             <table class="w-full min-w-[64rem] table-fixed divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-200 text-center text-[11px] uppercase tracking-widest text-slate-700">
                     <tr>

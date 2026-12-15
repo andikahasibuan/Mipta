@@ -57,8 +57,8 @@
             </button>
         </form>
 
-        <div class="mt-4 overflow-x-auto">
-            <table class="w-full min-w-[76rem] table-fixed divide-y divide-slate-200 text-sm">
+        <div class="mt-4 min-w-0 overflow-x-auto">
+            <table class="w-full min-w-[64rem] table-fixed divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-200 text-[11px] uppercase tracking-widest text-slate-700">
                     <tr>
                         <th scope="col" class="w-[5%] px-3 py-3 text-center align-middle font-semibold">NO</th>
@@ -66,10 +66,9 @@
                         <th scope="col" class="w-[17%] px-5 py-3 align-middle font-semibold">Nama Toko</th>
                         <th scope="col" class="w-[14%] px-5 py-3 text-center align-middle font-semibold">Jumlah Disalurkan (Karton)</th>
                         <th scope="col" class="w-[9%] px-5 py-3 text-center align-middle font-semibold">Kemasan</th>
-                        <th scope="col" class="w-[10%] px-5 py-3 text-center align-middle font-semibold">Total Liter</th>
                         <th scope="col" class="w-[18%] px-5 py-3 align-middle font-semibold">Alamat</th>
-                        <th scope="col" class="w-[8%] px-5 py-3 text-center align-middle font-semibold">Nomor NIB</th>
-                        <th scope="col" class="w-[7%] px-5 py-3 text-center align-middle font-semibold">Aksi</th>
+                        <th scope="col" class="w-[15%] px-5 py-3 text-center align-middle font-semibold">Nomor NIB</th>
+                        <th scope="col" class="w-[10%] px-5 py-3 text-center align-middle font-semibold">Aksi</th>
                     </tr>
                 </thead>
 
@@ -92,12 +91,8 @@
                                 {{ $formatNumber($report->cartons) }}
                             </td>
 
-                            <td class="whitespace-nowrap px-5 py-4 text-center align-middle text-slate-700">
+                            <td class="break-words px-5 py-4 text-center align-middle text-slate-700">
                                 {{ $report->package_size?->value ?? 'Belum tercatat' }}
-                            </td>
-
-                            <td class="whitespace-nowrap px-5 py-4 text-center align-middle text-slate-700">
-                                {{ $formatNumber($report->total_liters) }} L
                             </td>
 
                             <td class="break-words px-5 py-4 align-middle text-slate-700">
@@ -119,7 +114,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="px-5 py-8 text-center text-sm text-slate-500">
+                            <td colspan="8" class="px-5 py-8 text-center text-sm text-slate-500">
                                 Belum ada riwayat laporan penyaluran pada periode ini
                             </td>
                         </tr>

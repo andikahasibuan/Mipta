@@ -19,7 +19,6 @@
         <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-widest text-slate-500">Total Penyaluran</p>
             <p class="mt-1 text-[2rem] font-bold text-[#018F98]">{{ $formatNumber($summary['cartons']) }}</p>
-            <p class="text-xs text-slate-500">{{ $formatNumber($summary['liters']) }} liter</p>
         </div>
     </div>
 
@@ -129,8 +128,8 @@
         </button>
     </form>
 
-    <div class="mt-4 overflow-x-auto">
-        <table class="w-full min-w-[72rem] table-fixed divide-y divide-slate-200 text-sm">
+    <div class="mt-4 min-w-0 overflow-x-auto">
+        <table class="w-full min-w-[64rem] table-fixed divide-y divide-slate-200 text-sm">
             <thead class="bg-slate-200 text-[11px] uppercase tracking-widest text-slate-700">
                 <tr>
                     <th scope="col" class="w-[5%] px-3 py-3 text-center align-middle font-semibold">NO</th>
@@ -138,9 +137,8 @@
                     <th scope="col" class="w-[18%] px-5 py-3 align-middle font-semibold">Nama Toko</th>
                     <th scope="col" class="w-[14%] px-5 py-3 text-center align-middle font-semibold">Jumlah Disalurkan (Karton)</th>
                     <th scope="col" class="w-[9%] px-5 py-3 text-center align-middle font-semibold">Kemasan</th>
-                    <th scope="col" class="w-[10%] px-5 py-3 text-center align-middle font-semibold">Total Liter</th>
-                    <th scope="col" class="w-[20%] px-5 py-3 align-middle font-semibold">Alamat</th>
-                    <th scope="col" class="w-[10%] px-5 py-3 text-center align-middle font-semibold">Nomor NIB</th>
+                    <th scope="col" class="w-[25%] px-5 py-3 align-middle font-semibold">Alamat</th>
+                    <th scope="col" class="w-[15%] px-5 py-3 text-center align-middle font-semibold">Nomor NIB</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -158,11 +156,8 @@
                         <td class="whitespace-nowrap px-5 py-4 text-center align-middle text-slate-700">
                             {{ $formatNumber($distribution->cartons) }}
                         </td>
-                        <td class="whitespace-nowrap px-5 py-4 text-center align-middle text-slate-700">
+                        <td class="break-words px-5 py-4 text-center align-middle text-slate-700">
                             {{ $distribution->package_size?->value ?? 'Belum tercatat' }}
-                        </td>
-                        <td class="whitespace-nowrap px-5 py-4 text-center align-middle text-slate-700">
-                            {{ $formatNumber($distribution->total_liters) }} L
                         </td>
                         <td class="break-words px-5 py-4 align-middle text-slate-700">
                             {{ $titleOrDash($distribution->store?->alamat_lengkap) }}
@@ -173,7 +168,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="px-5 py-8 text-center text-sm text-slate-500">
+                        <td colspan="7" class="px-5 py-8 text-center text-sm text-slate-500">
                             Belum ada laporan penyaluran pada periode ini
                         </td>
                     </tr>

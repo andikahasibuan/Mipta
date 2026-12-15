@@ -53,9 +53,9 @@ it('menampilkan formulir laporan penyaluran', function () {
         ->assertSee('Nama Toko')
         ->assertSee('Jumlah Penyaluran (karton)')
         ->assertSee('Ukuran Kemasan')
-        ->assertSee('12 pouch per karton')
-        ->assertSee('6 pouch per karton')
-        ->assertSee('aria-live="polite"', false)
+        ->assertSee('1L — 12 pouch per karton')
+        ->assertSee('2L — 6 pouch per karton')
+        ->assertDontSee('Total volume')
         ->assertSee('sm:grid-cols-2', false)
         ->assertDontSee('Keterangan')
         ->assertDontSee('store-market', false)
@@ -266,7 +266,6 @@ it('menampilkan form edit dan memperbarui laporan tanpa mengubah tanggal', funct
 
     expect($report->fresh()->cartons)->toBe(75)
         ->and($report->fresh()->package_size->value)->toBe('2L')
-        ->and($report->fresh()->total_liters)->toBe(900)
         ->and($report->fresh()->distribution_date->toDateString())->toBe($originalDate)
         ->and($report->fresh()->status)->toBe(DistributionStatus::Submitted);
 });
@@ -318,22 +317,6 @@ it('tidak mengizinkan edit laporan milik distributor lain', function () {
         'cartons' => 10,
         'package_size' => '1L',
     ])->assertNotFound();
-});
-
-it('menghitung total volume sama untuk ukuran kemasan 1L dan 2L', function () {
-    $oneLiterCarton = Distribution::factory()->create([
-        'cartons' => 2,
-        'package_size' => '1L',
-    ]);
-    $twoLiterCarton = Distribution::factory()->create([
-        'cartons' => 3,
-        'package_size' => '2L',
-    ]);
-
-    expect($oneLiterCarton->total_liters)->toBe(24)
-        ->and($twoLiterCarton->total_liters)->toBe(36)
-        ->and($oneLiterCarton->package_size->pouchesPerCarton())->toBe(12)
-        ->and($twoLiterCarton->package_size->pouchesPerCarton())->toBe(6);
 });
 
 it('menolak ukuran kemasan selain 1L atau 2L', function () {

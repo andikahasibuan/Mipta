@@ -62,7 +62,7 @@
             </div>
         </form>
 
-        <div class="mt-4 overflow-x-auto">
+        <div class="mt-4 min-w-0 overflow-x-auto">
             <table class="w-full min-w-[50rem] table-fixed divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-200 text-center text-[11px] uppercase tracking-widest text-slate-700">
                     <tr>
@@ -78,9 +78,14 @@
                     @forelse ($users as $user)
                         <tr>
                             <td class="whitespace-nowrap px-3 py-4 align-middle font-mono text-xs text-slate-500">{{ $loop->iteration }}</td>
-                            <td class="px-5 py-4 text-left align-middle capitalize text-slate-900">{{ $user->name }}</td>
-                            <td class="px-5 py-4 text-left align-middle">
-                                <span class="text-sm text-slate-600">{{ $user->username ?? '—' }}</span>
+                            <td class="break-words px-5 py-4 text-left align-middle capitalize text-slate-900">{{ $user->name }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-left align-middle">
+                                <span
+                                    class="block max-w-full truncate text-sm text-slate-600"
+                                    title="{{ $user->username ?? '—' }}"
+                                >
+                                    {{ $user->username ?? '—' }}
+                                </span>
                             </td>
                             <td class="px-5 py-4 align-middle">
                                 <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">

@@ -23,7 +23,6 @@
     <div class="flex h-28 flex-col justify-center gap-1 rounded-xl border border-slate-200 bg-white p-4">
         <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Total Penyaluran</p>
         <p class="text-4xl font-bold text-[#018F98]">{{ $formatNumber($summary['cartons']) }}</p>
-        <p class="text-xs text-slate-500">{{ $formatNumber($summary['liters']) }} liter</p>
     </div>
 </div>
 
@@ -129,7 +128,6 @@
                             <span class="font-normal text-slate-500">karton</span>
                         </p>
                     </div>
-                    <p class="mt-1 text-right text-xs text-slate-500">{{ $formatNumber($row['liters']) }} liter</p>
                     <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
                         <div class="h-full rounded-full bg-[#018F98]" style="width: {{ $width }}%"></div>
                     </div>

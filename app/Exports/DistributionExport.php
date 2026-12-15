@@ -23,7 +23,7 @@ class DistributionExport implements FromCollection, WithColumnFormatting, WithCo
 {
     private const HEADER_ROW = 1;
 
-    private const LAST_COLUMN = 'H';
+    private const LAST_COLUMN = 'G';
 
     private const LAST_DATA_ROW_START = 2;
 
@@ -52,9 +52,8 @@ class DistributionExport implements FromCollection, WithColumnFormatting, WithCo
             'C' => 30,
             'D' => 20,
             'E' => 14,
-            'F' => 18,
-            'G' => 45,
-            'H' => 20,
+            'F' => 45,
+            'G' => 20,
         ];
     }
 
@@ -66,7 +65,6 @@ class DistributionExport implements FromCollection, WithColumnFormatting, WithCo
         return [
             'B' => 'dd/mm/yyyy',
             'D' => '#,##0',
-            'F' => '#,##0',
         ];
     }
 
@@ -86,7 +84,6 @@ class DistributionExport implements FromCollection, WithColumnFormatting, WithCo
             'Nama Toko',
             "Jumlah Disalurkan\n(Karton)",
             'Ukuran Kemasan',
-            "Jumlah\n(Liter)",
             'Alamat',
             'Nomor NIB',
         ];
@@ -106,7 +103,6 @@ class DistributionExport implements FromCollection, WithColumnFormatting, WithCo
             filled($distribution->store?->name) ? Str::title($distribution->store->name) : '-',
             $distribution->cartons,
             $distribution->package_size?->value ?? 'Belum tercatat',
-            $distribution->total_liters,
             filled($distribution->store?->alamat_lengkap) ? Str::title($distribution->store->alamat_lengkap) : '-',
             $distribution->store?->nib ?: '-',
         ];
@@ -155,7 +151,7 @@ class DistributionExport implements FromCollection, WithColumnFormatting, WithCo
         $sheet->getStyle('A'.self::LAST_DATA_ROW_START.':'.self::LAST_COLUMN.$lastRow)
             ->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
 
-        foreach (['A', 'D', 'F'] as $column) {
+        foreach (['A', 'D'] as $column) {
             $sheet->getStyle($column.self::LAST_DATA_ROW_START.':'.$column.$lastRow)
                 ->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         }
@@ -163,7 +159,7 @@ class DistributionExport implements FromCollection, WithColumnFormatting, WithCo
         $sheet->getStyle('B'.self::LAST_DATA_ROW_START.':B'.$lastRow)
             ->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
 
-        $sheet->getStyle('G'.self::LAST_DATA_ROW_START.':G'.$lastRow)
+        $sheet->getStyle('F'.self::LAST_DATA_ROW_START.':F'.$lastRow)
             ->getAlignment()->setWrapText(true);
     }
 }

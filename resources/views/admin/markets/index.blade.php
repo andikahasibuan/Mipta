@@ -54,15 +54,15 @@
             </div>
         </form>
 
-        <div class="mt-4 overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <div class="mt-4 min-w-0 overflow-x-auto">
+            <table class="w-full min-w-[44rem] table-fixed divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-200 text-center text-[11px] uppercase tracking-widest text-slate-700">
                     <tr>
                         <th scope="col" class="w-[6%] px-3 py-3 font-semibold">NO</th>
-                        <th scope="col" class="px-5 py-3 font-semibold">Nama Pasar</th>
-                        <th scope="col" class="px-5 py-3 font-semibold">Alamat</th>
-                        <th scope="col" class="px-5 py-3 font-semibold">Status</th>
-                        <th scope="col" class="px-5 py-3 font-semibold">Aksi</th>
+                        <th scope="col" class="w-[30%] px-5 py-3 font-semibold">Nama Pasar</th>
+                        <th scope="col" class="w-[36%] px-5 py-3 font-semibold">Alamat</th>
+                        <th scope="col" class="w-[13%] px-5 py-3 font-semibold">Status</th>
+                        <th scope="col" class="w-[15%] px-5 py-3 font-semibold">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-center">
@@ -71,10 +71,10 @@
                             <td class="whitespace-nowrap px-3 py-3 font-mono text-xs text-slate-600">
                                 {{ $loop->iteration }}
                             </td>
-                            <td class="px-5 py-3 text-left capitalize text-slate-900">
+                            <td class="break-words px-5 py-3 text-left capitalize text-slate-900">
                                 {{ $market->name }}
                             </td>
-                            <td class="px-5 py-3 text-left capitalize text-slate-700">
+                            <td class="break-words px-5 py-3 text-left capitalize text-slate-700">
                                 {{ $market->lokasi }}
                             </td>
                             <td class="px-5 py-3">

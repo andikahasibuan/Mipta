@@ -82,7 +82,7 @@
             </div>
         </form>
 
-        <div class="mt-4 overflow-x-auto">
+        <div class="mt-4 min-w-0 overflow-x-auto">
             <table class="w-full min-w-[64rem] table-fixed divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-200 text-center text-[11px] uppercase tracking-widest text-slate-700">
                     <tr>
@@ -101,16 +101,16 @@
                             <td class="whitespace-nowrap px-3 py-3 font-mono text-xs text-slate-600">
                                 {{ $loop->iteration }}
                             </td>
-                            <td class="px-5 py-3 text-left capitalize text-slate-900">
+                            <td class="break-words px-5 py-3 text-left capitalize text-slate-900">
                                 {{ $store->name }}
                             </td>
-                            <td class="px-5 py-3 text-left capitalize text-slate-700">
+                            <td class="break-words px-5 py-3 text-left capitalize text-slate-700">
                                 {{ $store->alamat_lengkap ?: '—' }}
                             </td>
                             <td class="whitespace-nowrap px-5 py-3 text-slate-600">
                                 {{ $store->nib ?? '—' }}
                             </td>
-                            <td class="px-5 py-3 text-left capitalize text-slate-700">
+                            <td class="break-words px-5 py-3 text-left capitalize text-slate-700">
                                 {{ $store->distributor?->name ?? '—' }}
                             </td>
                             <td class="px-5 py-3">

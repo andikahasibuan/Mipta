@@ -54,7 +54,7 @@
             </div>
         </form>
 
-        <div class="mt-4 overflow-x-auto">
+        <div class="mt-4 min-w-0 overflow-x-auto">
             <table class="w-full min-w-[44rem] table-fixed divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-200 text-center text-[11px] uppercase tracking-widest text-slate-700">
                     <tr>
@@ -70,12 +70,17 @@
                     @forelse ($contributors as $contributor)
                         <tr>
                             <td class="whitespace-nowrap px-3 py-4 align-middle font-mono text-xs text-slate-500">{{ $loop->iteration }}</td>
-                            <td class="px-5 py-4 text-left align-middle capitalize text-slate-900">{{ $contributor->name }}</td>
-                            <td class="px-5 py-4 text-left align-middle">
+                            <td class="break-words px-5 py-4 text-left align-middle capitalize text-slate-900">{{ $contributor->name }}</td>
+                            <td class="break-words px-5 py-4 text-left align-middle">
                                 <span class="text-sm capitalize text-slate-600">{{ $contributor->market?->name }}</span>
                             </td>
-                            <td class="px-5 py-4 text-left align-middle">
-                                <span class="text-xs text-slate-600">{{ $contributor->username }}</span>
+                            <td class="whitespace-nowrap px-5 py-4 text-left align-middle">
+                                <span
+                                    class="block max-w-full truncate text-xs text-slate-600"
+                                    title="{{ $contributor->username }}"
+                                >
+                                    {{ $contributor->username }}
+                                </span>
                             </td>
                             <td class="whitespace-nowrap px-5 py-4 align-middle">
                                 <span @class([

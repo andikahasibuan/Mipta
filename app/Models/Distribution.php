@@ -6,7 +6,6 @@ use App\Enums\DistributionStatus;
 use App\Enums\PackageSize;
 use Database\Factories\DistributionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -62,10 +61,5 @@ class Distribution extends Model
             'package_size' => PackageSize::class,
             'status' => DistributionStatus::class,
         ];
-    }
-
-    protected function totalLiters(): Attribute
-    {
-        return Attribute::get(fn (): int => $this->cartons * ($this->package_size?->litersPerCarton() ?? 12));
     }
 }

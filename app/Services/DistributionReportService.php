@@ -39,7 +39,7 @@ class DistributionReportService
      *
      * @return array{
      *     distributions: LengthAwarePaginator,
-     *     summary: array{reports: int, cartons: int, liters: int, recipient_stores: int},
+     *     summary: array{reports: int, cartons: int, recipient_stores: int},
      *     month_label: string,
      *     filters: array{month: string, search: string, distributor: int|null, market: int|null, highlight: int|null},
      *     months: array<int, array{value: string, label: string}>,
@@ -71,7 +71,6 @@ class DistributionReportService
         $summary = [
             'reports' => (clone $baseQuery)->count(),
             'cartons' => $cartons,
-            'liters' => $cartons * 12,
             'recipient_stores' => (clone $baseQuery)
                 ->whereNotNull('recipient_store_id')
                 ->distinct()
@@ -107,7 +106,7 @@ class DistributionReportService
      *
      * @return array{
      *     distributions: Collection<int, Distribution>,
-     *     summary: array{reports: int, cartons: int, liters: int, recipient_stores: int},
+     *     summary: array{reports: int, cartons: int, recipient_stores: int},
      *     month_label: string
      * }
      */
@@ -134,7 +133,6 @@ class DistributionReportService
         $summary = [
             'reports' => (clone $baseQuery)->count(),
             'cartons' => $cartons,
-            'liters' => $cartons * 12,
             'recipient_stores' => (clone $baseQuery)
                 ->whereNotNull('recipient_store_id')
                 ->distinct()

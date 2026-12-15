@@ -54,15 +54,15 @@
             </div>
         </form>
 
-        <div class="mt-4 overflow-x-auto">
+        <div class="mt-4 min-w-0 overflow-x-auto">
             <table class="w-full min-w-[64rem] table-fixed divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-200 text-center text-[11px] uppercase tracking-widest text-slate-700">
                     <tr>
                         <th scope="col" class="w-[6%] px-3 py-3 font-semibold">NO</th>
-                        <th scope="col" class="w-[20%] px-5 py-3 font-semibold">Distributor</th>
+                        <th scope="col" class="w-[18%] px-5 py-3 font-semibold">Distributor</th>
                         <th scope="col" class="w-[16%] px-5 py-3 font-semibold">Username</th>
                         <th scope="col" class="w-[20%] px-5 py-3 font-semibold">Penanggung Jawab</th>
-                        <th scope="col" class="w-[14%] px-5 py-3 font-semibold">No HP</th>
+                        <th scope="col" class="w-[16%] px-5 py-3 font-semibold">No HP</th>
                         <th scope="col" class="w-[10%] px-5 py-3 font-semibold">Status</th>
                         <th scope="col" class="w-[14%] px-5 py-3 font-semibold">Aksi</th>
                     </tr>
@@ -73,13 +73,18 @@
                             <td class="whitespace-nowrap px-3 py-3 font-mono text-xs text-slate-600">
                                 {{ $loop->iteration }}
                             </td>
-                            <td class="px-5 py-3 text-left capitalize text-slate-900">
+                            <td class="break-words px-5 py-3 text-left capitalize text-slate-900">
                                 {{ $distributor->name }}
                             </td>
-                            <td class="px-5 py-3 text-left text-slate-700">
-                                {{ $distributor->account?->username ?? '—' }}
+                            <td class="whitespace-nowrap px-5 py-3 text-left text-slate-700">
+                                <span
+                                    class="block max-w-full truncate"
+                                    title="{{ $distributor->account?->username ?? '—' }}"
+                                >
+                                    {{ $distributor->account?->username ?? '—' }}
+                                </span>
                             </td>
-                            <td class="px-5 py-3 text-left capitalize text-slate-700">
+                            <td class="break-words px-5 py-3 text-left capitalize text-slate-700">
                                 {{ $distributor->penanggung_jawab ?: '-' }}
                             </td>
                             <td class="whitespace-nowrap px-5 py-3 text-slate-700">

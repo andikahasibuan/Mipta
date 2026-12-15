@@ -33,14 +33,14 @@
                 <h3 class="text-lg font-semibold text-slate-900">Laporan pengawasan</h3>
             </div>
 
-            <div class="overflow-x-auto border-t border-slate-200">
+            <div class="min-w-0 overflow-x-auto border-t border-slate-200">
                 <table class="w-full min-w-[44rem] table-fixed divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-200 text-center text-[11px] uppercase tracking-widest text-slate-700">
                         <tr>
                             <th scope="col" class="w-[6%] px-3 py-3 font-semibold">NO</th>
-                            <th scope="col" class="w-[28%] px-5 py-3 font-semibold">Pasar</th>
+                            <th scope="col" class="w-[30%] px-5 py-3 font-semibold">Pasar</th>
                             <th scope="col" class="w-[26%] px-5 py-3 font-semibold">Kontributor</th>
-                            <th scope="col" class="w-[23%] px-5 py-3 font-semibold">Tanggal Pengawasan</th>
+                            <th scope="col" class="w-[24%] px-5 py-3 font-semibold">Tanggal Pengawasan</th>
                             <th scope="col" class="w-[15%] px-5 py-3 text-center font-semibold">Kondisi</th>
                         </tr>
                     </thead>
@@ -50,10 +50,10 @@
                                 <td class="px-3 py-4 align-middle font-mono text-xs text-slate-500">
                                     {{ $loop->iteration }}
                                 </td>
-                                <td class="px-5 py-4 align-middle font-medium capitalize text-slate-900">
+                                <td class="break-words px-5 py-4 align-middle font-medium capitalize text-slate-900">
                                     {{ $contributor->market?->name ?? '—' }}
                                 </td>
-                                <td class="px-5 py-4 align-middle capitalize text-slate-600">
+                                <td class="break-words px-5 py-4 align-middle capitalize text-slate-600">
                                     {{ $report->contributor?->name ?? $contributor->name }}
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-4 align-middle text-slate-600">
