@@ -125,6 +125,7 @@ it('menolak jumlah penyaluran lebih dari 100 karton', function () {
             'distribution_date' => now()->toDateString(),
             'recipient_store_id' => $store->id,
             'cartons' => 101,
+            'package_size' => '1L',
         ])
         ->assertSessionHasErrors('cartons');
 

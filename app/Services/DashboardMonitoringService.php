@@ -38,7 +38,7 @@ class DashboardMonitoringService
      * @return array{
      *     summary: array<string, mixed>,
      *     chart: array{labels: array<int, string>, values: array<int, int>},
-     *     breakdown: array<int, array{name: string, cartons: int}>,
+     *     breakdown: array<int, array{name: string, cartons: int, liters: int}>,
      *     filters: array{month: string, market: int|null, distributor: int|null},
      *     months: array<int, array{value: string, label: string}>,
      *     markets: Collection<int, Market>,
@@ -90,6 +90,7 @@ class DashboardMonitoringService
             ->map(fn (Distributor $distributor): array => [
                 'name' => $distributor->name,
                 'cartons' => (int) ($cartonsByDistributor[$distributor->id] ?? 0),
+                'liters' => (int) ($cartonsByDistributor[$distributor->id] ?? 0) * 12,
             ])
             ->all();
 
@@ -98,6 +99,7 @@ class DashboardMonitoringService
                 'month' => $month,
                 'month_label' => $this->monthLabel($month),
                 'cartons' => $totalCartons,
+                'liters' => $totalCartons * 12,
                 'distribution_reports' => $distributionReports,
                 'condition_reports' => $conditionReports,
                 'reports' => $totalReports,

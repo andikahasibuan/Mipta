@@ -52,6 +52,11 @@ it('menampilkan formulir laporan penyaluran', function () {
         ->assertSee('Tanggal Penyaluran')
         ->assertSee('Nama Toko')
         ->assertSee('Jumlah Penyaluran (karton)')
+        ->assertSee('Ukuran Kemasan')
+        ->assertSee('12 pouch per karton')
+        ->assertSee('6 pouch per karton')
+        ->assertSee('aria-live="polite"', false)
+        ->assertSee('sm:grid-cols-2', false)
         ->assertDontSee('Keterangan')
         ->assertDontSee('store-market', false)
         ->assertDontSee('Simpan Draft')
@@ -95,6 +100,7 @@ it('mengirim laporan penyaluran sesuai tanggal yang dipilih', function () {
             'distribution_date' => $selectedDate,
             'recipient_store_id' => $store->id,
             'cartons' => 90,
+            'package_size' => '1L',
         ])
         ->assertRedirect(route('distributor.dashboard'));
 
@@ -103,6 +109,7 @@ it('mengirim laporan penyaluran sesuai tanggal yang dipilih', function () {
         'market_id' => $market->id,
         'recipient_store_id' => $store->id,
         'cartons' => 90,
+        'package_size' => '1L',
         'status' => DistributionStatus::Submitted->value,
     ]);
 
@@ -119,6 +126,7 @@ it('hanya menyimpan satu laporan penyaluran untuk pengiriman berulang dari form 
         'distribution_date' => now()->toDateString(),
         'recipient_store_id' => $store->id,
         'cartons' => 90,
+        'package_size' => '2L',
     ];
 
     $this->actingAs($user)
@@ -147,6 +155,7 @@ it('menolak tanggal penyaluran di masa depan', function () {
             'distribution_date' => now()->addDay()->toDateString(),
             'recipient_store_id' => $store->id,
             'cartons' => 10,
+            'package_size' => '1L',
         ])
         ->assertSessionHasErrors('distribution_date');
 
@@ -170,6 +179,7 @@ it('mengirim notifikasi laporan penyaluran baru ke admin dan kepala dinas', func
             'distribution_date' => $distributionDate,
             'recipient_store_id' => $store->id,
             'cartons' => 90,
+            'package_size' => '1L',
         ])
         ->assertRedirect(route('distributor.dashboard'));
 
@@ -194,8 +204,9 @@ it('memvalidasi input laporan penyaluran', function () {
             'distribution_date' => '',
             'recipient_store_id' => '',
             'cartons' => 0,
+            'package_size' => '',
         ])
-        ->assertSessionHasErrors(['distribution_date', 'recipient_store_id', 'cartons']);
+        ->assertSessionHasErrors(['distribution_date', 'recipient_store_id', 'cartons', 'package_size']);
 
     $this->assertDatabaseCount('distributions', 0);
 });
@@ -210,6 +221,7 @@ it('menolak toko milik distributor lain', function () {
             'distribution_date' => now()->toDateString(),
             'recipient_store_id' => $otherStore->id,
             'cartons' => 100,
+            'package_size' => '1L',
         ])
         ->assertSessionHasErrors('recipient_store_id');
 
@@ -226,6 +238,7 @@ it('menampilkan form edit dan memperbarui laporan tanpa mengubah tanggal', funct
         'recipient_store_id' => $store->id,
         'distribution_date' => $originalDate,
         'cartons' => 50,
+        'package_size' => '1L',
     ]);
 
     $this->actingAs($user)
@@ -234,12 +247,14 @@ it('menampilkan form edit dan memperbarui laporan tanpa mengubah tanggal', funct
         ->assertSee('Laporan Penyaluran')
         ->assertSee($store->name)
         ->assertSee('value="50"', false)
+        ->assertSee('value="1L" selected', false)
         ->assertSee('value="'.$report->distribution_date->format('d/m/Y').'"', false);
 
     $payload = [
         'distribution_date' => now()->toDateString(),
         'recipient_store_id' => $store->id,
         'cartons' => 75,
+        'package_size' => '2L',
     ];
 
     $this->put(route('distributor.distribution-reports.update', $report), $payload)
@@ -250,6 +265,8 @@ it('menampilkan form edit dan memperbarui laporan tanpa mengubah tanggal', funct
         ->assertRedirect(route('distributor.report-history.index'));
 
     expect($report->fresh()->cartons)->toBe(75)
+        ->and($report->fresh()->package_size->value)->toBe('2L')
+        ->and($report->fresh()->total_liters)->toBe(900)
         ->and($report->fresh()->distribution_date->toDateString())->toBe($originalDate)
         ->and($report->fresh()->status)->toBe(DistributionStatus::Submitted);
 });
@@ -270,11 +287,13 @@ it('memperbarui laporan terkirim dan statusnya tetap terkirim', function () {
             'distribution_date' => now()->toDateString(),
             'recipient_store_id' => $store->id,
             'cartons' => 90,
+            'package_size' => '2L',
         ])
         ->assertRedirect(route('distributor.report-history.index'))
         ->assertSessionHas('success', 'Laporan penyaluran berhasil diperbarui.');
 
     expect($report->fresh()->cartons)->toBe(90)
+        ->and($report->fresh()->package_size->value)->toBe('2L')
         ->and($report->fresh()->status)->toBe(DistributionStatus::Submitted);
 });
 
@@ -297,5 +316,38 @@ it('tidak mengizinkan edit laporan milik distributor lain', function () {
         'distribution_date' => now()->toDateString(),
         'recipient_store_id' => $otherReport->recipient_store_id,
         'cartons' => 10,
+        'package_size' => '1L',
     ])->assertNotFound();
+});
+
+it('menghitung total volume sama untuk ukuran kemasan 1L dan 2L', function () {
+    $oneLiterCarton = Distribution::factory()->create([
+        'cartons' => 2,
+        'package_size' => '1L',
+    ]);
+    $twoLiterCarton = Distribution::factory()->create([
+        'cartons' => 3,
+        'package_size' => '2L',
+    ]);
+
+    expect($oneLiterCarton->total_liters)->toBe(24)
+        ->and($twoLiterCarton->total_liters)->toBe(36)
+        ->and($oneLiterCarton->package_size->pouchesPerCarton())->toBe(12)
+        ->and($twoLiterCarton->package_size->pouchesPerCarton())->toBe(6);
+});
+
+it('menolak ukuran kemasan selain 1L atau 2L', function () {
+    [, $user, , $store] = reportDistributorAccount();
+
+    $this->actingAs($user)
+        ->post(route('distributor.distribution-reports.store'), [
+            'submission_token' => '77777777-7777-4777-8777-777777777777',
+            'distribution_date' => now()->toDateString(),
+            'recipient_store_id' => $store->id,
+            'cartons' => 2,
+            'package_size' => '5L',
+        ])
+        ->assertSessionHasErrors('package_size');
+
+    $this->assertDatabaseCount('distributions', 0);
 });

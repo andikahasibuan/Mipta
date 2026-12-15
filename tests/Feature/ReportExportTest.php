@@ -65,3 +65,25 @@ it('menampilkan tanggal pada pdf dengan format dd/mm/yyyy', function () {
 
     expect($supervisionHtml)->toContain('01/11/2026');
 });
+
+it('menyertakan ukuran kemasan dan total liter pada ekspor laporan penyaluran', function () {
+    $distribution = Distribution::factory()->create([
+        'cartons' => 5,
+        'package_size' => '2L',
+    ]);
+
+    $export = new DistributionExport(collect([$distribution]));
+    $row = $export->map($distribution);
+    $html = view('exports.distribution-pdf', [
+        'distributions' => collect([$distribution]),
+        'month_label' => 'November 2026',
+    ])->render();
+
+    expect($export->headings())
+        ->toContain('Ukuran Kemasan')
+        ->toContain("Jumlah\n(Liter)")
+        ->and($row[4])->toBe('2L')
+        ->and($row[5])->toBe(60)
+        ->and($html)->toContain('2L')
+        ->and($html)->toContain('60');
+});

@@ -2,6 +2,7 @@
     $isEdit = $report !== null;
     $selectedStoreId = (int) old('recipient_store_id', $report?->recipient_store_id);
     $selectedStore = $stores->firstWhere('id', $selectedStoreId);
+    $selectedPackageSize = old('package_size', $report?->package_size?->value);
     $formAction = $isEdit
         ? route('distributor.distribution-reports.update', $report)
         : route('distributor.distribution-reports.store');
@@ -144,6 +145,36 @@
                         @enderror
                     </div>
 
+                    <div class="mt-5 grid gap-5 sm:grid-cols-2 sm:items-end">
+                        <div>
+                            <label for="package_size" class="block text-sm font-medium text-slate-700">
+                                Ukuran Kemasan <span class="text-red-500">*</span>
+                            </label>
+                            <select
+                                id="package_size"
+                                name="package_size"
+                                required
+                                class="mt-1 w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-[#018F98] focus:outline-none focus:ring-2 focus:ring-[#018F98]/30"
+                            >
+                                <option value="">Pilih ukuran kemasan</option>
+                                <option value="1L" @selected($selectedPackageSize === '1L')>1L — 12 pouch per karton</option>
+                                <option value="2L" @selected($selectedPackageSize === '2L')>2L — 6 pouch per karton</option>
+                            </select>
+                            @error('package_size')
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <p
+                            id="total-liters"
+                            role="status"
+                            aria-live="polite"
+                            class="rounded-lg border border-[#B3E5E8] bg-[#E0F2F3] px-4 py-3 text-sm font-semibold text-[#016B72]"
+                        >
+                            Total volume: {{ number_format($report?->total_liters ?? 0, 0, ',', '.') }} liter
+                        </p>
+                    </div>
+
                     <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
                         <a
                             href="{{ $cancelUrl }}"
@@ -179,7 +210,7 @@
                 <ul class="mt-4 list-disc space-y-2 pl-5 text-sm leading-snug text-[#018F98]">
                     <li>Pastikan toko penerima yang sudah terdaftar.</li>
                     <li>Alamat dan NIB akan terisi otomatis.</li>
-                    <li>Jumlah penyaluran dicatat dalam karton.</li>
+                    <li>Satu karton berisi 12 liter: kemasan 1L berisi 12 pouch, kemasan 2L berisi 6 pouch.</li>
                 </ul>
             </div>
         </aside>
@@ -193,6 +224,9 @@
             const alamatInput = document.getElementById('store-alamat');
             const nibInput = document.getElementById('store-nib');
             const form = storeSelect?.closest('form');
+            const cartonsInput = document.getElementById('cartons');
+            const packageSizeSelect = document.getElementById('package_size');
+            const totalLiters = document.getElementById('total-liters');
 
             if (! storeSelect || ! alamatInput || ! nibInput) {
                 return;
@@ -207,6 +241,23 @@
 
             storeSelect.addEventListener('change', syncStoreFields);
             syncStoreFields();
+
+            const updateTotalLiters = () => {
+                const cartons = Number.parseInt(cartonsInput?.value ?? '0', 10) || 0;
+                const litersPerCarton = packageSizeSelect?.value === '1L'
+                    ? 12 * 1
+                    : packageSizeSelect?.value === '2L'
+                        ? 6 * 2
+                        : 12;
+
+                if (totalLiters) {
+                    totalLiters.textContent = `Total volume: ${(cartons * litersPerCarton).toLocaleString('id-ID')} liter`;
+                }
+            };
+
+            cartonsInput?.addEventListener('input', updateTotalLiters);
+            packageSizeSelect?.addEventListener('change', updateTotalLiters);
+            updateTotalLiters();
 
             form?.addEventListener('submit', () => {
                 const submitButton = form.querySelector('[data-submit-once]');

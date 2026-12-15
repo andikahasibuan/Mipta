@@ -5,6 +5,7 @@ namespace App\Http\Requests\Distributor;
 use App\Models\Distribution;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class DistributionReportRequest extends FormRequest
 {
@@ -27,6 +28,7 @@ class DistributionReportRequest extends FormRequest
         $rules = [
             'recipient_store_id' => ['required', 'integer', 'exists:recipient_stores,id'],
             'cartons' => ['required', 'integer', 'min:1', 'max:100'],
+            'package_size' => ['required', Rule::in(['1L', '2L'])],
         ];
 
         if (! $this->route('distribution') instanceof Distribution) {
@@ -46,6 +48,8 @@ class DistributionReportRequest extends FormRequest
             'cartons.max' => 'Jumlah penyaluran maksimal 100 karton.',
             'cartons.min' => 'Jumlah penyaluran minimal 1 karton.',
             'cartons.integer' => 'Jumlah penyaluran harus berupa angka bulat.',
+            'package_size.required' => 'Ukuran kemasan wajib dipilih.',
+            'package_size.in' => 'Ukuran kemasan harus 1L atau 2L.',
             'distribution_date.required' => 'Tanggal penyaluran wajib diisi.',
             'distribution_date.date_format' => 'Format tanggal penyaluran tidak valid.',
             'distribution_date.before_or_equal' => 'Tanggal penyaluran tidak boleh melebihi hari ini.',

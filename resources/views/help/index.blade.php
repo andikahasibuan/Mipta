@@ -5,11 +5,11 @@
 @section('content')
     <header class="w-full border-b border-slate-200 bg-white">
         <div class="flex w-full items-center justify-between gap-4 px-6 py-4 lg:px-8">
-            <div class="flex items-center">
+            <div class="relative h-10 w-10 shrink-0">
                 <img
                     src="{{ asset('images/mipta-logo-emas.png') }}"
                     alt="MIPTA"
-                    class="h-10 w-10 shrink-0 object-contain"
+                    class="absolute left-1/2 top-1/2 h-16 w-16 max-w-none -translate-x-1/2 -translate-y-1/2 object-contain"
                 >
             </div>
 

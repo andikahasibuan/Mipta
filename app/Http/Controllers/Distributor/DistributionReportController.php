@@ -50,6 +50,7 @@ class DistributionReportController extends Controller
                     'recipient_store_id' => $store->id,
                     'distribution_date' => $validated['distribution_date'],
                     'cartons' => $validated['cartons'],
+                    'package_size' => $validated['package_size'],
                     'status' => DistributionStatus::Submitted,
                 ],
             );
@@ -97,6 +98,7 @@ class DistributionReportController extends Controller
                 'market_id' => $store->market_id,
                 'recipient_store_id' => $store->id,
                 'cartons' => $validated['cartons'],
+                'package_size' => $validated['package_size'],
             ]);
 
             if (! $lockedDistribution->isDirty()) {

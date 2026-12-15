@@ -34,7 +34,7 @@ class DistributorDashboardService
      *
      * @return array{
      *     distributor: Distributor,
-     *     summary: array{month: string, month_label: string, reports: int, cartons: int},
+     *     summary: array{month: string, month_label: string, reports: int, cartons: int, liters: int},
      *     filters: array{month: string, search: string},
      *     months: array<int, array{value: string, label: string}>,
      *     reports: LengthAwarePaginator
@@ -80,6 +80,7 @@ class DistributorDashboardService
                 'month_label' => $this->monthLabel($month),
                 'reports' => $reports,
                 'cartons' => $cartons,
+                'liters' => $cartons * 12,
             ],
             'filters' => [
                 'month' => $month,

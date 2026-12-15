@@ -94,7 +94,8 @@ it('menghitung total laporan dari penyaluran dan pengawasan', function () {
         ->assertSeeInOrder(['Total Penyaluran', '430'])
         ->assertViewHas('summary', fn (array $summary): bool => $summary['distribution_reports'] === 2
             && $summary['condition_reports'] === 2
-            && $summary['reports'] === 4)
+            && $summary['reports'] === 4
+            && $summary['liters'] === 5160)
         ->assertDontSee('dari bulan lalu')
         ->assertSeeInOrder(['PT Alpha Niaga', '250'])
         ->assertSeeInOrder(['PT Beta Pangan', '180']);

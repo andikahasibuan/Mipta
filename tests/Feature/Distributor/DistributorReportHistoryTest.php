@@ -15,8 +15,11 @@ uses(RefreshDatabase::class);
  *
  * @return array{0: Distributor, 1: User, 2: Market, 3: RecipientStore}
  */
-function reportHistoryAccount(string $name = 'PT Riwayat Penyaluran', string $nib = '9876543210987'): array
-{
+function reportHistoryAccount(
+    string $name = 'PT Riwayat Penyaluran',
+    string $nib = '9876543210987',
+    string $storeName = 'Toko Riwayat',
+): array {
     $distributor = Distributor::factory()->create(['name' => $name]);
     $user = User::factory()->create([
         'role' => Role::Distributor,
@@ -29,7 +32,7 @@ function reportHistoryAccount(string $name = 'PT Riwayat Penyaluran', string $ni
     $store = RecipientStore::factory()->create([
         'distributor_id' => $distributor->id,
         'market_id' => $market->id,
-        'name' => 'Toko Riwayat',
+        'name' => $storeName,
         'alamat' => 'Jln. Riwayat No. 2',
         'nib' => $nib,
     ]);
@@ -39,7 +42,7 @@ function reportHistoryAccount(string $name = 'PT Riwayat Penyaluran', string $ni
 
 it('menampilkan riwayat laporan milik distributor dengan kolom lengkap', function () {
     [$distributor, $user, $market, $store] = reportHistoryAccount();
-    [, $otherUser] = reportHistoryAccount('PT Distributor Lain', '9876543210988');
+    [, $otherUser] = reportHistoryAccount('PT Distributor Lain', '9876543210988', 'Toko Riwayat Distributor Lain');
 
     $report = Distribution::factory()->create([
         'distributor_id' => $distributor->id,
@@ -47,6 +50,7 @@ it('menampilkan riwayat laporan milik distributor dengan kolom lengkap', functio
         'recipient_store_id' => $store->id,
         'distribution_date' => now()->startOfMonth()->toDateString(),
         'cartons' => 120,
+        'package_size' => null,
     ]);
 
     Distribution::factory()->create([
@@ -59,12 +63,14 @@ it('menampilkan riwayat laporan milik distributor dengan kolom lengkap', functio
     $response = $this->actingAs($user)
         ->get(route('distributor.report-history.index'))
         ->assertOk()
-        ->assertSeeInOrder(['NO', 'Tanggal Penyaluran', 'Nama Toko', 'Jumlah Disalurkan (Karton)', 'Alamat', 'Nomor NIB', 'Aksi'])
+        ->assertSeeInOrder(['NO', 'Tanggal Penyaluran', 'Nama Toko', 'Jumlah Disalurkan (Karton)', 'Kemasan', 'Total Liter', 'Alamat', 'Nomor NIB', 'Aksi'])
         ->assertDontSee('>Pasar</th>', false)
         ->assertDontSee('>Keterangan</th>', false)
         ->assertSee('Toko Riwayat')
         ->assertSee('Pasar Riwayat, Jln. Riwayat No. 2')
         ->assertSee('9876543210987')
+        ->assertSee('Belum tercatat')
+        ->assertSee('1.440 L')
         ->assertSee(now()->startOfMonth()->format('d/m/Y'))
         ->assertSee(route('distributor.report-history.destroy', $report), false)
         ->assertSee(route('distributor.distribution-reports.edit', $report), false)
@@ -181,7 +187,7 @@ it('menghapus laporan terkirim milik sendiri', function () {
 
 it('menolak menghapus riwayat laporan milik distributor lain', function () {
     [, $user] = reportHistoryAccount();
-    [, $otherUser, $otherMarket] = reportHistoryAccount('PT Distributor Lain', '9876543210988');
+    [, $otherUser, $otherMarket] = reportHistoryAccount('PT Distributor Lain', '9876543210988', 'Toko Riwayat Distributor Lain');
 
     $otherReport = Distribution::factory()->create([
         'distributor_id' => $otherUser->distributor_id,
@@ -210,6 +216,7 @@ it('mengirim notifikasi penghapusan ke admin dan kepala dinas', function () {
         'recipient_store_id' => $store->id,
         'distribution_date' => now()->startOfMonth()->toDateString(),
         'cartons' => 75,
+        'package_size' => '1L',
     ]);
 
     $expectedMessage = sprintf(
@@ -244,6 +251,7 @@ it('mengirim notifikasi perubahan ke admin dan kepala dinas saat laporan terkiri
         'recipient_store_id' => $store->id,
         'distribution_date' => now()->startOfMonth()->toDateString(),
         'cartons' => 75,
+        'package_size' => '1L',
     ]);
 
     $expectedMessage = sprintf(
@@ -256,6 +264,7 @@ it('mengirim notifikasi perubahan ke admin dan kepala dinas saat laporan terkiri
             'distribution_date' => $report->distribution_date->toDateString(),
             'recipient_store_id' => $store->id,
             'cartons' => 90,
+            'package_size' => '1L',
         ])
         ->assertRedirect(route('distributor.report-history.index'));
 
@@ -279,6 +288,7 @@ it('tidak mengirim notifikasi saat laporan terkirim diedit tanpa perubahan', fun
         'recipient_store_id' => $store->id,
         'distribution_date' => now()->startOfMonth()->toDateString(),
         'cartons' => 75,
+        'package_size' => '1L',
     ]);
 
     $this->actingAs($user)
@@ -286,6 +296,7 @@ it('tidak mengirim notifikasi saat laporan terkirim diedit tanpa perubahan', fun
             'distribution_date' => $report->distribution_date->toDateString(),
             'recipient_store_id' => $store->id,
             'cartons' => 75,
+            'package_size' => '1L',
         ])
         ->assertRedirect(route('distributor.report-history.index'))
         ->assertSessionMissing('success');

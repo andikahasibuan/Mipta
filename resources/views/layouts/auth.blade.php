@@ -11,11 +11,11 @@
     </head>
     <body class="min-h-dvh bg-white text-slate-800 antialiased">
         <div class="flex md:h-dvh md:overflow-hidden">
-            <div class="relative z-10 hidden h-full max-w-[70vw] shrink-0 overflow-hidden bg-[#016B72] shadow-[6px_0_16px_-6px_rgba(15,23,42,0.35)] md:flex md:justify-center">
+            <div class="relative z-10 hidden h-full w-[calc(92.2dvh+24px)] max-w-[70vw] shrink-0 overflow-hidden bg-[#016B72] shadow-[6px_0_16px_-6px_rgba(15,23,42,0.35)] md:flex md:justify-center">
                 <img
                     src="{{ asset('images/auth/gambar-login.png') }}"
                     alt="Wali Kota Padang Fadly Amran dan Wakil Wali Kota Padang Maigus Nasir"
-                    class="h-full w-auto max-w-none"
+                    class="h-full w-full max-w-none object-fill"
                 >
             </div>
 

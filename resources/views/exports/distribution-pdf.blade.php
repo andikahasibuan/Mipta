@@ -88,10 +88,12 @@
             <tr>
                 <th class="text-center" style="width: 5%;">NO</th>
                 <th class="text-center" style="width: 12%;">Tanggal Penyaluran</th>
-                <th class="text-center" style="width: 18%;">Nama Toko</th>
-                <th class="text-center" style="width: 12%;">Jumlah (Karton)</th>
-                <th class="text-center" style="width: 32%;">Alamat</th>
-                <th class="text-center" style="width: 16%;">Nomor NIB</th>
+                <th class="text-center" style="width: 16%;">Nama Toko</th>
+                <th class="text-center" style="width: 11%;">Jumlah (Karton)</th>
+                <th class="text-center" style="width: 9%;">Kemasan</th>
+                <th class="text-center" style="width: 10%;">Jumlah (Liter)</th>
+                <th class="text-center" style="width: 23%;">Alamat</th>
+                <th class="text-center" style="width: 14%;">Nomor NIB</th>
             </tr>
         </thead>
         <tbody>
@@ -101,12 +103,14 @@
                     <td class="text-center">{{ \Illuminate\Support\Carbon::parse($distribution->distribution_date)->format('d/m/Y') }}</td>
                     <td>{{ filled($distribution->store?->name) ? \Illuminate\Support\Str::title($distribution->store->name) : '—' }}</td>
                     <td class="text-center">{{ number_format($distribution->cartons, 0, ',', '.') }}</td>
+                    <td class="text-center">{{ $distribution->package_size?->value ?? 'Belum tercatat' }}</td>
+                    <td class="text-center">{{ number_format($distribution->total_liters, 0, ',', '.') }}</td>
                     <td>{{ filled($distribution->store?->alamat_lengkap) ? \Illuminate\Support\Str::title($distribution->store->alamat_lengkap) : '—' }}</td>
                     <td class="text-center">{{ $distribution->store?->nib ?: '—' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="text-center">Belum ada laporan penyaluran pada periode ini</td>
+                    <td colspan="8" class="text-center">Belum ada laporan penyaluran pada periode ini</td>
                 </tr>
             @endforelse
         </tbody>

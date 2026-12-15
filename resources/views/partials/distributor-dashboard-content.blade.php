@@ -29,6 +29,7 @@
         <div class="flex h-28 flex-col justify-center gap-1 rounded-xl border border-slate-200 bg-white p-4">
             <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Jumlah Penyaluran</p>
             <p class="text-4xl font-bold text-[#018F98]">{{ $formatNumber($summary['cartons']) }}</p>
+            <p class="text-xs text-slate-500">{{ $formatNumber($summary['liters']) }} liter</p>
         </div>
     </div>
 
@@ -78,15 +79,17 @@
         </form>
 
         <div class="mt-4 overflow-x-auto">
-            <table class="w-full min-w-[56rem] table-fixed divide-y divide-slate-200 text-sm">
+            <table class="w-full min-w-[72rem] table-fixed divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-200 text-[11px] uppercase tracking-widest text-slate-700">
                     <tr>
-                        <th scope="col" class="w-[6%] px-3 py-3 text-center align-middle font-semibold">NO</th>
-                        <th scope="col" class="w-[16%] px-5 py-3 align-middle font-semibold">Tanggal Penyaluran</th>
-                        <th scope="col" class="w-[20%] px-5 py-3 align-middle font-semibold">Nama Toko</th>
-                        <th scope="col" class="w-[16%] px-5 py-3 text-center align-middle font-semibold">Jumlah Disalurkan (Karton)</th>
-                        <th scope="col" class="w-[26%] px-5 py-3 align-middle font-semibold">Alamat</th>
-                        <th scope="col" class="w-[18%] px-5 py-3 text-center align-middle font-semibold">Nomor NIB</th>
+                        <th scope="col" class="w-[5%] px-3 py-3 text-center align-middle font-semibold">NO</th>
+                        <th scope="col" class="w-[14%] px-5 py-3 align-middle font-semibold">Tanggal Penyaluran</th>
+                        <th scope="col" class="w-[17%] px-5 py-3 align-middle font-semibold">Nama Toko</th>
+                        <th scope="col" class="w-[14%] px-5 py-3 text-center align-middle font-semibold">Jumlah Disalurkan (Karton)</th>
+                        <th scope="col" class="w-[9%] px-5 py-3 text-center align-middle font-semibold">Kemasan</th>
+                        <th scope="col" class="w-[10%] px-5 py-3 text-center align-middle font-semibold">Total Liter</th>
+                        <th scope="col" class="w-[21%] px-5 py-3 align-middle font-semibold">Alamat</th>
+                        <th scope="col" class="w-[10%] px-5 py-3 text-center align-middle font-semibold">Nomor NIB</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -104,6 +107,12 @@
                             <td class="whitespace-nowrap px-5 py-4 text-center align-middle text-slate-700">
                                 {{ $formatNumber($report->cartons) }}
                             </td>
+                            <td class="whitespace-nowrap px-5 py-4 text-center align-middle text-slate-700">
+                                {{ $report->package_size?->value ?? 'Belum tercatat' }}
+                            </td>
+                            <td class="whitespace-nowrap px-5 py-4 text-center align-middle text-slate-700">
+                                {{ $formatNumber($report->total_liters) }} L
+                            </td>
                             <td class="break-words px-5 py-4 align-middle text-slate-700">
                                 {{ $titleOrDash($report->store?->alamat_lengkap) }}
                             </td>
@@ -113,7 +122,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-8 text-center text-sm text-slate-500">
+                            <td colspan="8" class="px-5 py-8 text-center text-sm text-slate-500">
                                 Belum ada laporan penyaluran pada periode ini
                             </td>
                         </tr>

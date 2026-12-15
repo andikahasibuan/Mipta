@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\DistributionStatus;
+use App\Enums\PackageSize;
 use App\Enums\Role;
 use App\Models\Distribution;
 use App\Models\Distributor;
@@ -28,6 +29,7 @@ class DistributionFactory extends Factory
             'uptd_user_id' => User::factory()->state(['role' => Role::UptdPasar]),
             'distribution_date' => now()->toDateString(),
             'cartons' => fake()->numberBetween(50, 500),
+            'package_size' => fake()->randomElement(PackageSize::cases())->value,
             'status' => DistributionStatus::Submitted,
         ];
     }

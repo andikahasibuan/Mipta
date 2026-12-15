@@ -3,13 +3,15 @@
 namespace App\Models;
 
 use App\Enums\DistributionStatus;
+use App\Enums\PackageSize;
 use Database\Factories\DistributionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['distributor_id', 'market_id', 'uptd_user_id', 'recipient_store_id', 'distribution_date', 'cartons', 'status', 'submission_token'])]
+#[Fillable(['distributor_id', 'market_id', 'uptd_user_id', 'recipient_store_id', 'distribution_date', 'cartons', 'package_size', 'status', 'submission_token'])]
 class Distribution extends Model
 {
     /** @use HasFactory<DistributionFactory> */
@@ -57,7 +59,13 @@ class Distribution extends Model
         return [
             'distribution_date' => 'date',
             'cartons' => 'integer',
+            'package_size' => PackageSize::class,
             'status' => DistributionStatus::class,
         ];
+    }
+
+    protected function totalLiters(): Attribute
+    {
+        return Attribute::get(fn (): int => $this->cartons * ($this->package_size?->litersPerCarton() ?? 12));
     }
 }
