@@ -48,6 +48,7 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: /mipta.wuaze.com/htdocs/
+          timeout: 120000
           exclude: |
             **/.git*
             **/.git*/**
