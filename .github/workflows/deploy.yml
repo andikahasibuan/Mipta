@@ -13,7 +13,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  kode-aplikasi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode dari GitHub
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Bangun tampilan (CSS dan JS)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Kirim kode aplikasi (tanpa vendor)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /mipta.wuaze.com/htdocs/
+          dangerous-clean-slate: ${{ inputs.bersihkan }}
+          timeout: 120000
+          exclude: |
+            .git/**
+            .github/**
+            **/node_modules/**
+            vendor/**
+            tests/**
+            .env
+
+  library-vendor:
+    needs: kode-aplikasi
     runs-on: ubuntu-latest
     steps:
       - name: Ambil kode dari GitHub
@@ -28,28 +62,19 @@ jobs:
       - name: Pasang library PHP (folder vendor)
         run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
-      - name: Siapkan Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Bangun tampilan (CSS dan JS)
-        run: |
-          npm ci
-          npm run build
-
-      - name: Kirim ke InfinityFree lewat FTP
+      - name: Kirim folder vendor
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: /mipta.wuaze.com/htdocs/
-          dangerous-clean-slate: ${{ inputs.bersihkan }}
+          local-dir: ./vendor/
+          server-dir: /mipta.wuaze.com/htdocs/vendor/
           timeout: 120000
           exclude: |
-            .git/**
-            .github/**
-            **/node_modules/**
-            tests/**
-            .env
+            bin/**
+            **/tests/**
+            **/Tests/**
+            **/docs/**
+            **/.github/**
+            **/*.md
