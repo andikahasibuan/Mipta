@@ -1,0 +1,36 @@
+name: Tes koneksi InfinityFree
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tes-ftp:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Mengambil file dari GitHub
+        uses: actions/checkout@v6
+
+      - name: Simulasi pengiriman ke InfinityFree
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /mipta.wuaze.com/htdocs/
+          dry-run: true
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/.env
+            **/.env.*
+            .htaccess
+            storage/**
+            vendor/**
+            bootstrap/cache/**
+            public/storage/**
+            public/build/**
