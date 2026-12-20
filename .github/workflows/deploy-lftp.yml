@@ -70,7 +70,7 @@ jobs:
           berhasil=0
           for percobaan in 1 2 3 4 5; do
             echo "=== Percobaan $percobaan ==="
-            if lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" -f kirim.lftp; then
+            if lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" < kirim.lftp; then
               berhasil=1
               break
             fi
@@ -79,4 +79,4 @@ jobs:
           [ "$berhasil" -eq 1 ] || exit 1
 
           echo "=== Pemeriksaan akhir (seharusnya hampir tidak ada file yang dikirim) ==="
-          lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" -f kirim.lftp
+          lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" < kirim.lftp
