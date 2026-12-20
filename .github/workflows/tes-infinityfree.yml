@@ -34,3 +34,5 @@ jobs:
             bootstrap/cache/**
             public/storage/**
             public/build/**
+            .agents/**
+            tests/**
