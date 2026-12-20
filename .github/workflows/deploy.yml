@@ -1,0 +1,62 @@
+name: Deploy ke InfinityFree
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-infinityfree
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Mengambil proyek dari GitHub
+        uses: actions/checkout@v6
+
+      - name: Menyiapkan PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+
+      - name: Memasang kebutuhan Laravel
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress
+
+      - name: Menyiapkan Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Memasang kebutuhan tampilan
+        run: npm ci
+
+      - name: Membuat build tampilan
+        run: npm run build
+
+      - name: Mengirim proyek ke InfinityFree
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /mipta.wuaze.com/htdocs/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/.env
+            **/.env.*
+            .htaccess
+            .agents/**
+            tests/**
+            storage/**
+            bootstrap/cache/**
+            public/storage/**
