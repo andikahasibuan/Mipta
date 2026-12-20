@@ -1,0 +1,82 @@
+name: Deploy ke InfinityFree (lftp)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Ambil kode dari GitHub
+        uses: actions/checkout@v4
+
+      - name: Siapkan PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer
+
+      - name: Pasang library PHP (folder vendor)
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Bangun tampilan (CSS dan JS)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Pasang lftp
+        run: sudo apt-get update && sudo apt-get install -y lftp
+
+      - name: Kirim ke InfinityFree
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          cat > kirim.lftp <<'EOF'
+          set cmd:fail-exit yes
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate no
+          set ftp:passive-mode true
+          set net:timeout 30
+          set net:max-retries 30
+          set net:persist-retries 10
+          set net:reconnect-interval-base 5
+          set net:reconnect-interval-max 30
+          mirror -R --ignore-time --no-perms --parallel=1 --verbose \
+            -x '^\.git/' -x '^\.github/' \
+            -x '(^|/)node_modules/' \
+            -x '^tests/' -x '^doc/' \
+            -x '^\.env$' \
+            -x '^(AGENTS\.md|boost\.json|opencode\.json|phpunit\.xml|README\.md)$' \
+            -x '^vendor/bin/' \
+            -x '^vendor/.*/(tests|Tests|docs)/' \
+            -x '^vendor/.*\.md$' \
+            . /mipta.wuaze.com/htdocs
+          quit
+          EOF
+
+          berhasil=0
+          for percobaan in 1 2 3 4 5; do
+            echo "=== Percobaan $percobaan ==="
+            if lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" -f kirim.lftp; then
+              berhasil=1
+              break
+            fi
+            echo "Percobaan $percobaan terputus, mencoba lagi..."
+          done
+          [ "$berhasil" -eq 1 ] || exit 1
+
+          echo "=== Pemeriksaan akhir (seharusnya hampir tidak ada file yang dikirim) ==="
+          lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" -f kirim.lftp
