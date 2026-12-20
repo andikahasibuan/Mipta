@@ -2,41 +2,64 @@ name: Deploy ke InfinityFree
 
 on:
   workflow_dispatch:
-    inputs:
-      bersihkan:
-        description: 'Hapus SEMUA isi folder di server dulu (termasuk .env)'
-        type: boolean
-        default: false
 
 concurrency:
   group: deploy
   cancel-in-progress: false
 
 jobs:
-  kode-aplikasi:
+  folder:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        bagian: [app, bootstrap, config, database, public, resources, routes, storage]
     steps:
-      - name: Ambil kode dari GitHub
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Siapkan Node.js
+        if: matrix.bagian == 'public'
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
       - name: Bangun tampilan (CSS dan JS)
+        if: matrix.bagian == 'public'
         run: |
           npm ci
           npm run build
 
-      - name: Kirim kode aplikasi (tanpa vendor)
+      - name: Kirim folder ${{ matrix.bagian }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./${{ matrix.bagian }}/
+          server-dir: /mipta.wuaze.com/htdocs/${{ matrix.bagian }}/
+          state-name: .ftp-state-v2.json
+          log-level: verbose
+          timeout: 120000
+
+  file-utama:
+    needs: folder
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kirim file di root project
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./
           server-dir: /mipta.wuaze.com/htdocs/
-          dangerous-clean-slate: ${{ inputs.bersihkan }}
+          state-name: .ftp-state-v2.json
+          log-level: verbose
           timeout: 120000
           exclude: |
             .git/**
@@ -44,14 +67,27 @@ jobs:
             **/node_modules/**
             vendor/**
             tests/**
+            doc/**
+            app/**
+            bootstrap/**
+            config/**
+            database/**
+            public/**
+            resources/**
+            routes/**
+            storage/**
             .env
+            AGENTS.md
+            boost.json
+            opencode.json
+            phpunit.xml
+            README.md
 
   library-vendor:
-    needs: kode-aplikasi
+    needs: file-utama
     runs-on: ubuntu-latest
     steps:
-      - name: Ambil kode dari GitHub
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Siapkan PHP
         uses: shivammathur/setup-php@v2
@@ -68,10 +104,14 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
           local-dir: ./vendor/
           server-dir: /mipta.wuaze.com/htdocs/vendor/
+          state-name: .ftp-state-v2.json
+          log-level: verbose
           timeout: 120000
           exclude: |
+            **/node_modules/**
             bin/**
             **/tests/**
             **/Tests/**
