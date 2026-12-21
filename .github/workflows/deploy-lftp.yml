@@ -10,7 +10,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 345
     steps:
       - name: Ambil kode dari GitHub
         uses: actions/checkout@v4
@@ -54,7 +54,7 @@ jobs:
           set net:persist-retries 10
           set net:reconnect-interval-base 5
           set net:reconnect-interval-max 30
-          mirror -R --ignore-time --no-perms --parallel=1 --verbose \
+          mirror -R --ignore-time --no-perms --parallel=3 --verbose \
             -x '^\.git/' -x '^\.github/' \
             -x '(^|/)node_modules/' \
             -x '^tests/' -x '^doc/' \
@@ -63,20 +63,17 @@ jobs:
             -x '^vendor/bin/' \
             -x '^vendor/.*/(tests|Tests|docs)/' \
             -x '^vendor/.*\.md$' \
+            -x '^vendor/nesbot/carbon/src/Carbon/Lang/[^ei][^/]*\.php$' \
             . /mipta.wuaze.com/htdocs
           quit
           EOF
 
-          berhasil=0
           for percobaan in 1 2 3 4 5; do
             echo "=== Percobaan $percobaan ==="
             if lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" < kirim.lftp; then
-              berhasil=1
-              break
+              echo "=== Selesai tanpa error ==="
+              exit 0
             fi
             echo "Percobaan $percobaan terputus, mencoba lagi..."
           done
-          [ "$berhasil" -eq 1 ] || exit 1
-
-          echo "=== Pemeriksaan akhir (seharusnya hampir tidak ada file yang dikirim) ==="
-          lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" < kirim.lftp
+          exit 1
