@@ -1,7 +1,14 @@
 name: Deploy ke InfinityFree (lftp)
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      kirim_vendor:
+        description: 'Kirim juga folder vendor (centang hanya kalau composer.lock berubah)'
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy
@@ -42,6 +49,7 @@ jobs:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          KIRIM_VENDOR: ${{ inputs.kirim_vendor }}
         run: |
           cat > kirim.lftp <<'EOF'
           set cmd:fail-exit yes
@@ -54,19 +62,29 @@ jobs:
           set net:persist-retries 10
           set net:reconnect-interval-base 5
           set net:reconnect-interval-max 30
-          mirror -R --ignore-time --no-perms --parallel=3 --verbose \
+          mirror -R --no-perms --parallel=3 --verbose \
             -x '^\.git/' -x '^\.github/' \
             -x '(^|/)node_modules/' \
             -x '^tests/' -x '^doc/' \
+            -x '^vendor/' \
             -x '^\.env$' \
+            -x '^kirim\.lftp$' \
             -x '^(AGENTS\.md|boost\.json|opencode\.json|phpunit\.xml|README\.md)$' \
-            -x '^vendor/bin/' \
-            -x '^vendor/.*/(tests|Tests|docs)/' \
-            -x '^vendor/.*\.md$' \
-            -x '^vendor/nesbot/carbon/src/Carbon/Lang/[^ei][^/]*\.php$' \
             . /mipta.wuaze.com/htdocs
-          quit
           EOF
+
+          if [ "$KIRIM_VENDOR" = "true" ]; then
+          cat >> kirim.lftp <<'EOF'
+          mirror -R --ignore-time --no-perms --parallel=3 --verbose \
+            -x '^bin/' \
+            -x '(^|/)(tests|Tests|docs)/' \
+            -x '\.md$' \
+            -x '^nesbot/carbon/src/Carbon/Lang/[^ei][^/]*\.php$' \
+            vendor /mipta.wuaze.com/htdocs/vendor
+          EOF
+          fi
+
+          echo "quit" >> kirim.lftp
 
           for percobaan in 1 2 3 4 5; do
             echo "=== Percobaan $percobaan ==="
